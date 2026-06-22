@@ -1,0 +1,438 @@
+{
+  "components": {
+    "x-1295779-wordcloud-chart-uic": {
+      "innerComponents": [],
+      "uiBuilder": {
+        "associatedTypes": [
+          "global.core",
+          "global.landing-page"
+        ],
+        "label": "D3 Word Cloud",
+        "tileIcon": "./tile-icon/generic-tile-icon.svg",
+        "description": "A configurable word cloud rendered with D3.js and the d3-cloud spiral layout. Words are sized by weight, spiral-packed and rotated, with per-word or scheme-driven colors. Restyle it entirely from the property panel and hook into click/hover events.",
+        "category": "primitives"
+      },
+      "properties": [
+        {
+          "name": "words",
+          "label": "Data · Words",
+          "description": "Flat array of words: [ { text, value, color? } ]. 'text' is the word, 'value' is the weight (drives font size). 'color' is optional per word. Bind to a data resource or leave empty to show built-in sample words.",
+          "fieldType": "json"
+        },
+        {
+          "name": "chartTitle",
+          "label": "Header & border · Title",
+          "description": "Title rendered above the word cloud. Leave blank to hide.",
+          "fieldType": "string",
+          "defaultValue": "Top Terms"
+        },
+        {
+          "name": "titleFontSize",
+          "label": "Header & border · Title font size",
+          "description": "Font size of the chart title, in pixels.",
+          "fieldType": "number",
+          "defaultValue": 18
+        },
+        {
+          "name": "titleColor",
+          "label": "Header & border · Title color",
+          "description": "Text color of the chart title.",
+          "fieldType": "string",
+          "defaultValue": "#374151"
+        },
+        {
+          "name": "componentWidth",
+          "label": "Header & border · Width",
+          "description": "Outer width of the whole widget. CSS length, e.g. \"50%\", \"640px\". A bare number is treated as pixels.",
+          "fieldType": "string",
+          "defaultValue": "50%"
+        },
+        {
+          "name": "componentPadding",
+          "label": "Header & border · Padding",
+          "description": "Padding around the whole widget. CSS length, e.g. \"12px\", \"1rem\". A bare number is treated as pixels.",
+          "fieldType": "string",
+          "defaultValue": "12px"
+        },
+        {
+          "name": "backgroundColor",
+          "label": "Header & border · Background color",
+          "description": "Cloud background. CSS color or \"transparent\".",
+          "fieldType": "string",
+          "defaultValue": "transparent"
+        },
+        {
+          "name": "borderColor",
+          "label": "Header & border · Border color",
+          "description": "Border color of the widget. Leave blank for no border.",
+          "fieldType": "string",
+          "defaultValue": ""
+        },
+        {
+          "name": "borderWidth",
+          "label": "Header & border · Border width",
+          "description": "Border thickness in pixels. 0 = no border.",
+          "fieldType": "number",
+          "defaultValue": 0
+        },
+        {
+          "name": "borderRadius",
+          "label": "Header & border · Border radius",
+          "description": "Rounded corners of the widget, in pixels.",
+          "fieldType": "number",
+          "defaultValue": 0
+        },
+        {
+          "name": "chartHeight",
+          "label": "Display · Chart height (px)",
+          "description": "Height of the word cloud in pixels.",
+          "fieldType": "number",
+          "defaultValue": 360
+        },
+        {
+          "name": "fontFamily",
+          "label": "Display · Base font family",
+          "description": "CSS font-family for the words. Blank = inherit from the page.",
+          "fieldType": "string",
+          "defaultValue": ""
+        },
+        {
+          "name": "dropShadow",
+          "label": "Display · Drop shadow",
+          "description": "Apply a soft drop shadow to the words.",
+          "fieldType": "boolean",
+          "defaultValue": false
+        },
+        {
+          "name": "shadowColor",
+          "label": "Display · Shadow color (when drop shadow on)",
+          "description": "Color of the word drop shadow (supports rgba).",
+          "fieldType": "string",
+          "defaultValue": "rgba(0,0,0,0.25)"
+        },
+        {
+          "name": "shadowBlur",
+          "label": "Display · Shadow blur (when drop shadow on)",
+          "description": "Blur radius of the drop shadow, in pixels.",
+          "fieldType": "number",
+          "defaultValue": 4
+        },
+        {
+          "name": "hoverHighlight",
+          "label": "Display · Hover highlight",
+          "description": "Emphasize a word on mouse-over (raise its opacity and dim the others).",
+          "fieldType": "boolean",
+          "defaultValue": true
+        },
+        {
+          "name": "animate",
+          "label": "Display · Animate",
+          "description": "Animate words fading in on first render and on data change.",
+          "fieldType": "boolean",
+          "defaultValue": true
+        },
+        {
+          "name": "animationDuration",
+          "label": "Display · Animation duration (ms)",
+          "description": "Duration of the fade-in animation in milliseconds.",
+          "fieldType": "number",
+          "defaultValue": 800
+        },
+        {
+          "name": "animationEasing",
+          "label": "Display · Animation easing",
+          "description": "Easing curve for the fade-in animation.",
+          "fieldType": "choice",
+          "defaultValue": "cubicOut",
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "Linear", "value": "linear" },
+              { "label": "Cubic out", "value": "cubicOut" },
+              { "label": "Cubic in-out", "value": "cubicInOut" },
+              { "label": "Quad out", "value": "quadOut" },
+              { "label": "Exp out", "value": "expOut" },
+              { "label": "Back out", "value": "backOut" },
+              { "label": "Bounce out", "value": "bounceOut" },
+              { "label": "Elastic out", "value": "elasticOut" }
+            ]
+          }
+        },
+        {
+          "name": "animationStagger",
+          "label": "Display · Animation stagger (ms)",
+          "description": "Delay between words for a cascade fade-in (0 = all words animate together).",
+          "fieldType": "number",
+          "defaultValue": 15
+        },
+        {
+          "name": "minFontSize",
+          "label": "Words · Minimum font size (px)",
+          "description": "Font size in pixels for the lowest-weight word.",
+          "fieldType": "number",
+          "defaultValue": 14
+        },
+        {
+          "name": "maxFontSize",
+          "label": "Words · Maximum font size (px)",
+          "description": "Font size in pixels for the highest-weight word.",
+          "fieldType": "number",
+          "defaultValue": 72
+        },
+        {
+          "name": "fontSizeScale",
+          "label": "Words · Font size scale",
+          "description": "How weights map to font size. Square root keeps big words from dominating (recommended), Linear is proportional, Log compresses a wide range.",
+          "fieldType": "choice",
+          "defaultValue": "sqrt",
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "Square root", "value": "sqrt" },
+              { "label": "Linear", "value": "linear" },
+              { "label": "Logarithmic", "value": "log" }
+            ]
+          }
+        },
+        {
+          "name": "fontWeight",
+          "label": "Words · Font weight",
+          "description": "CSS font-weight applied to the words: Normal, Bold, or a numeric weight (e.g. 600).",
+          "fieldType": "string",
+          "defaultValue": "normal"
+        },
+        {
+          "name": "fontStyle",
+          "label": "Words · Font style",
+          "description": "Font style applied to the words.",
+          "fieldType": "choice",
+          "defaultValue": "normal",
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "Normal", "value": "normal" },
+              { "label": "Italic", "value": "italic" }
+            ]
+          }
+        },
+        {
+          "name": "spiral",
+          "label": "Words · Spiral type",
+          "description": "Packing spiral used to place words. Archimedean = round, even spread; Rectangular = tighter, boxier packing.",
+          "fieldType": "choice",
+          "defaultValue": "archimedean",
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "Archimedean (round)", "value": "archimedean" },
+              { "label": "Rectangular", "value": "rectangular" }
+            ]
+          }
+        },
+        {
+          "name": "rotations",
+          "label": "Words · Rotation preset",
+          "description": "Set of angles words may be rotated to. None = all horizontal; the others mix the listed angles. Overridden by Rotation angles when that is set.",
+          "fieldType": "choice",
+          "defaultValue": "none",
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "None (horizontal)", "value": "none" },
+              { "label": "0 / 90", "value": "0-90" },
+              { "label": "-90 / 90", "value": "-90-90" },
+              { "label": "0 / 60 / 90", "value": "0-60-90" },
+              { "label": "Multiples of 30", "value": "multiples-of-30" }
+            ]
+          }
+        },
+        {
+          "name": "rotationAngles",
+          "label": "Words · Rotation angles (JSON)",
+          "description": "JSON array of degrees a word may be rotated to, chosen at random, e.g. [0, 90] or [-30, 0, 30]. Overrides the Rotation preset. Blank = use the preset.",
+          "fieldType": "json"
+        },
+        {
+          "name": "padding",
+          "label": "Words · Padding (px)",
+          "description": "Spacing in pixels between adjacent words. Higher = airier, lower = denser.",
+          "fieldType": "number",
+          "defaultValue": 2
+        },
+        {
+          "name": "maxWords",
+          "label": "Words · Max words",
+          "description": "Cap the number of words shown; keeps the top-N by weight. 0 = show all.",
+          "fieldType": "number",
+          "defaultValue": 80
+        },
+        {
+          "name": "caseTransform",
+          "label": "Words · Case transform",
+          "description": "Optionally normalize the casing of every word before layout.",
+          "fieldType": "choice",
+          "defaultValue": "none",
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "None (as-is)", "value": "none" },
+              { "label": "UPPERCASE", "value": "upper" },
+              { "label": "lowercase", "value": "lower" },
+              { "label": "Capitalize", "value": "capitalize" }
+            ]
+          }
+        },
+        {
+          "name": "randomSeed",
+          "label": "Words · Random seed",
+          "description": "Set a number to make the layout deterministic (same arrangement every render). Blank = a fresh random layout each render.",
+          "fieldType": "number"
+        },
+        {
+          "name": "useSeriesColors",
+          "label": "Colors · Use per-word colors",
+          "description": "Use each word's own 'color' field when present (and Color mode is By word). Falls back to the scheme/palette otherwise.",
+          "fieldType": "boolean",
+          "defaultValue": true
+        },
+        {
+          "name": "colorMode",
+          "label": "Colors · Color mode",
+          "description": "By word = an ordinal scheme cycled across words (per-word colors win). By value = a sequential scheme mapped from each word's weight. Custom = cycle the Color palette.",
+          "fieldType": "choice",
+          "defaultValue": "byWord",
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "By word (ordinal)", "value": "byWord" },
+              { "label": "By value (sequential)", "value": "byValue" },
+              { "label": "Custom (palette)", "value": "custom" }
+            ]
+          }
+        },
+        {
+          "name": "colorScheme",
+          "label": "Colors · Color scheme (By word)",
+          "description": "Built-in D3 categorical scheme used when Color mode is By word. Per-word colors still win when 'Use per-word colors' is on.",
+          "fieldType": "choice",
+          "defaultValue": "tableau10",
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "Category10", "value": "category10" },
+              { "label": "Tableau10", "value": "tableau10" },
+              { "label": "Set2", "value": "set2" },
+              { "label": "Set3", "value": "set3" },
+              { "label": "Paired", "value": "paired" },
+              { "label": "Dark2", "value": "dark2" },
+              { "label": "Pastel1", "value": "pastel1" },
+              { "label": "Accent", "value": "accent" }
+            ]
+          }
+        },
+        {
+          "name": "valueColorScheme",
+          "label": "Colors · Sequential scheme (By value)",
+          "description": "Sequential D3 color scheme used when Color mode is By value (low weight to high weight).",
+          "fieldType": "choice",
+          "defaultValue": "blues",
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "Blues", "value": "blues" },
+              { "label": "Greens", "value": "greens" },
+              { "label": "Oranges", "value": "oranges" },
+              { "label": "Purples", "value": "purples" },
+              { "label": "Reds", "value": "reds" },
+              { "label": "Viridis", "value": "viridis" },
+              { "label": "Magma", "value": "magma" },
+              { "label": "Inferno", "value": "inferno" },
+              { "label": "Plasma", "value": "plasma" },
+              { "label": "Cividis", "value": "cividis" },
+              { "label": "Cool", "value": "cool" },
+              { "label": "Warm", "value": "warm" }
+            ]
+          }
+        },
+        {
+          "name": "colorPalette",
+          "label": "Colors · Color palette (Custom)",
+          "description": "JSON array of CSS colors cycled across words when Color mode is Custom, e.g. [\"#2E93fA\",\"#66DA26\"].",
+          "fieldType": "json"
+        },
+        {
+          "name": "showTooltip",
+          "label": "Tooltip · Show tooltip",
+          "description": "Show a hover tooltip on each word.",
+          "fieldType": "boolean",
+          "defaultValue": true
+        },
+        {
+          "name": "tooltipTemplate",
+          "label": "Tooltip · Template",
+          "description": "Tooltip content (light HTML allowed). Tokens: {text}, {value}, {formattedValue}, {rank}, {percent} (of total weight), {swatch} (a colored dot matching the word), {color}. Interpolated values are HTML-escaped.",
+          "fieldType": "string",
+          "defaultValue": "{swatch}<strong>{text}</strong>: {formattedValue}"
+        },
+        {
+          "name": "tooltipFollowCursor",
+          "label": "Tooltip · Follow cursor",
+          "description": "Tooltip follows the pointer. Turn off to anchor it near the word. Either way it's clamped within the bounds.",
+          "fieldType": "boolean",
+          "defaultValue": true
+        },
+        {
+          "name": "tooltipBackground",
+          "label": "Tooltip · Background color",
+          "description": "Tooltip background (CSS color, supports rgba).",
+          "fieldType": "string",
+          "defaultValue": "rgba(17,24,39,0.92)"
+        },
+        {
+          "name": "tooltipTextColor",
+          "label": "Tooltip · Text color",
+          "description": "Tooltip text color.",
+          "fieldType": "string",
+          "defaultValue": "#ffffff"
+        },
+        {
+          "name": "tooltipFontSize",
+          "label": "Tooltip · Font size",
+          "description": "Tooltip font size, in pixels.",
+          "fieldType": "number",
+          "defaultValue": 12
+        }
+      ],
+      "actions": [
+        {
+          "name": "CHART_CLICKED",
+          "label": "Chart clicked",
+          "description": "Fired when the user clicks the cloud background (not a specific word).",
+          "payload": [
+            { "name": "wordCount", "label": "Number of words", "description": "How many words are currently laid out." }
+          ]
+        },
+        {
+          "name": "WORD_CLICKED",
+          "label": "Word clicked",
+          "description": "Fired when the user clicks an individual word. Use to drill into details for that term.",
+          "payload": [
+            { "name": "text", "label": "Word", "description": "The clicked word's text." },
+            { "name": "value", "label": "Value", "description": "The word's weight." },
+            { "name": "color", "label": "Color", "description": "The color the word was rendered in." }
+          ]
+        },
+        {
+          "name": "WORD_HOVERED",
+          "label": "Word hovered",
+          "description": "Fired when the user hovers a word. Useful for syncing external tooltips or details panels.",
+          "payload": [
+            { "name": "text", "label": "Word", "description": "The hovered word's text." },
+            { "name": "value", "label": "Value", "description": "The word's weight." }
+          ]
+        }
+      ]
+    }
+  },
+  "scopeName": "x_1295779_word_0"
+}
