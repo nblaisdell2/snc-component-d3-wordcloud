@@ -8,12 +8,12 @@ properties, so page builders can restyle it from the property panel without
 touching code. It emits events you can hook (click the cloud, click/hover a word
 to drill in).
 
-- **Component tag:** `x-1295779-wordcloud-chart-uic`
-- **Scope:** `x_1295779_word_0`
+- **Component tag:** `x-2114311-wordcloud-chart-uic`
+- **Scope:** `x_2114311_word_0`
 - **Renderer:** Seismic (`@servicenow/ui-renderer-snabbdom`) + D3 v7 + `d3-cloud`
 
 > **Sibling of the D3 Line / Column charts.** This component shares their vendor
-> prefix (`x_1295779`) and architecture, but its **data shape is different** -
+> prefix (`x_2114311`) and architecture, but its **data shape is different** -
 > see [Data shape](#data-shape--how-it-differs-from-the-linecolumn-chart).
 
 ---
@@ -21,7 +21,7 @@ to drill in).
 ## Project layout
 
 ```
-src/x-1295779-wordcloud-chart-uic/
+src/x-2114311-wordcloud-chart-uic/
 ├── index.js        # createCustomElement: properties, view (stable container), lifecycle handlers
 ├── chart.js        # drawChart(container, props, dispatch) - the D3 + d3-cloud rendering
 ├── sampleData.js   # SAMPLE_WORDS fallback so it renders on drop
@@ -86,7 +86,7 @@ snc ui-component deploy
 ```
 
 After deploying, open **UI Builder -> add component -> "D3 Word Cloud"** (category
-*Primitives*). Bind `words` to a data resource (or leave it empty to show sample
+_Primitives_). Bind `words` to a data resource (or leave it empty to show sample
 words), tune the look-and-feel, and wire the events under the component's
 **Events** section.
 
@@ -96,7 +96,7 @@ words), tune the look-and-feel, and wire the events under the component's
 headless:
 
 ```bash
-node scripts/verify_chart.mjs --chart src/x-1295779-wordcloud-chart-uic/chart.js
+node scripts/verify_chart.mjs --chart src/x-2114311-wordcloud-chart-uic/chart.js
 ```
 
 The script self-installs `d3@7 d3-cloud jsdom esbuild` into a temp dir, then runs
@@ -116,33 +116,46 @@ This is the key difference from the other charts in the family.
 
 ```jsonc
 [
-  { "name": "Submitted", "color": "#2E93fA",
-    "data": [ { "label": "Jan", "value": 44 }, { "label": "Feb", "value": 55 } ] },
-  { "name": "Resolved",  "color": "#66DA26",
-    "data": [ { "label": "Jan", "value": 35 }, { "label": "Feb", "value": 41 } ] }
+  {
+    "name": "Submitted",
+    "color": "#2E93fA",
+    "data": [
+      { "label": "Jan", "value": 44 },
+      { "label": "Feb", "value": 55 },
+    ],
+  },
+  {
+    "name": "Resolved",
+    "color": "#66DA26",
+    "data": [
+      { "label": "Jan", "value": 35 },
+      { "label": "Feb", "value": 41 },
+    ],
+  },
 ]
 ```
 
 **The Word Cloud** takes a single **flat `words` array** of `{ text, value, color? }`
+
 - there are **no series and no axes**. Each entry is one word; `value` is its
-weight, which maps to **font size**, and the words are **spiral-packed** by
-d3-cloud:
+  weight, which maps to **font size**, and the words are **spiral-packed** by
+  d3-cloud:
 
 ```jsonc
 [
   { "text": "incident", "value": 120 },
-  { "text": "request",  "value": 88, "color": "#2E93fA" },
-  { "text": "change",   "value": 76 }
+  { "text": "request", "value": 88, "color": "#2E93fA" },
+  { "text": "change", "value": 76 },
 ]
 ```
 
-| | Line / Column | Word Cloud |
-|---|---|---|
+|                 | Line / Column                            | Word Cloud                              |
+| --------------- | ---------------------------------------- | --------------------------------------- |
 | Top-level shape | `series: [{ name, color, data: [...] }]` | flat `words: [{ text, value, color? }]` |
-| Unit of data | a point `{ label, value }` on an axis | a word `{ text, value }` |
-| `value` drives | bar height / line y-position | **font size** |
-| Layout | categorical x + value y axes | **spiral packing**, no axes |
-| Per-item color | per-series `color` | optional per-**word** `color` |
+| Unit of data    | a point `{ label, value }` on an axis    | a word `{ text, value }`                |
+| `value` drives  | bar height / line y-position             | **font size**                           |
+| Layout          | categorical x + value y axes             | **spiral packing**, no axes             |
+| Per-item color  | per-series `color`                       | optional per-**word** `color`           |
 
 Leave `words` empty/unbound to render the built-in sample (ITSM terms).
 
@@ -165,14 +178,14 @@ Table ──GlideAggregate / tokenize──▶ D3WordData (Script Include) ─�
 Server source files live in **`server/`** (see `server/README.md` for the full
 setup incl. the execute ACL):
 
-| File | What it is |
-|---|---|
-| `server/D3WordData.js` | Script Include - `fromAggregate()`, `fromText()`, `fromRows()` |
-| `server/d3-wordcloud-data.transform.js` | Aggregate-a-field data resource script |
-| `server/d3-wordcloud-data.properties.json` | Aggregate data resource inputs |
-| `server/d3-wordcloud-data-text.transform.js` | **Free-text frequency** data resource script |
-| `server/d3-wordcloud-data-text.properties.json` | Free-text data resource inputs |
-| `server/sanity-test.background.js` | Verify the transforms (logs `words` JSON) |
+| File                                            | What it is                                                     |
+| ----------------------------------------------- | -------------------------------------------------------------- |
+| `server/D3WordData.js`                          | Script Include - `fromAggregate()`, `fromText()`, `fromRows()` |
+| `server/d3-wordcloud-data.transform.js`         | Aggregate-a-field data resource script                         |
+| `server/d3-wordcloud-data.properties.json`      | Aggregate data resource inputs                                 |
+| `server/d3-wordcloud-data-text.transform.js`    | **Free-text frequency** data resource script                   |
+| `server/d3-wordcloud-data-text.properties.json` | Free-text data resource inputs                                 |
+| `server/sanity-test.background.js`              | Verify the transforms (logs `words` JSON)                      |
 
 - **Aggregate example - incidents by category:** `table`=`incident`,
   `field`=`category`, `metric`=`count`, `maxWords`=`40`.
@@ -190,84 +203,84 @@ mimic the native Data Visualization layout.
 
 ### Data
 
-| Property | `name` | Default | Description |
-|---|---|---|---|
-| Words | `words` | built-in sample | Flat array `[{ text, value, color? }]`. Bind to a data resource or edit inline. Leave empty to render the sample. |
+| Property | `name`  | Default         | Description                                                                                                       |
+| -------- | ------- | --------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Words    | `words` | built-in sample | Flat array `[{ text, value, color? }]`. Bind to a data resource or edit inline. Leave empty to render the sample. |
 
 ### Header & border
 
-| Property | `name` | Default |
-|---|---|---|
-| Title | `chartTitle` | `Top Terms` |
-| Title font size | `titleFontSize` | `18` |
-| Title color | `titleColor` | `#374151` |
-| Width | `componentWidth` | `50%` |
-| Padding | `componentPadding` | `12px` |
-| Background color | `backgroundColor` | `transparent` |
-| Border color | `borderColor` | blank |
-| Border width | `borderWidth` | `0` |
-| Border radius | `borderRadius` | `0` |
+| Property         | `name`             | Default       |
+| ---------------- | ------------------ | ------------- |
+| Title            | `chartTitle`       | `Top Terms`   |
+| Title font size  | `titleFontSize`    | `18`          |
+| Title color      | `titleColor`       | `#374151`     |
+| Width            | `componentWidth`   | `50%`         |
+| Padding          | `componentPadding` | `12px`        |
+| Background color | `backgroundColor`  | `transparent` |
+| Border color     | `borderColor`      | blank         |
+| Border width     | `borderWidth`      | `0`           |
+| Border radius    | `borderRadius`     | `0`           |
 
 ### Display
 
-| Property | `name` | Default | Description |
-|---|---|---|---|
-| Chart height (px) | `chartHeight` | `360` | Height of the cloud in pixels. |
-| Base font family | `fontFamily` | blank | Inherit from the page when blank. |
-| Drop shadow | `dropShadow` | `false` | Soft drop shadow on the words. |
-| Shadow color / blur | `shadowColor` / `shadowBlur` | `rgba(0,0,0,0.25)` / `4` | When drop shadow on. |
-| Hover highlight | `hoverHighlight` | `true` | Raise the hovered word's opacity and dim the rest. |
-| Animate | `animate` | `true` | Fade words in on first render and data change. |
-| Animation duration (ms) | `animationDuration` | `800` | |
-| Animation easing | `animationEasing` | `Cubic out` | Linear, Cubic out, Cubic in-out, Quad out, Exp out, Back out, Bounce out, Elastic out. |
-| Animation stagger (ms) | `animationStagger` | `15` | Delay between words for a cascade fade-in. |
+| Property                | `name`                       | Default                  | Description                                                                            |
+| ----------------------- | ---------------------------- | ------------------------ | -------------------------------------------------------------------------------------- |
+| Chart height (px)       | `chartHeight`                | `360`                    | Height of the cloud in pixels.                                                         |
+| Base font family        | `fontFamily`                 | blank                    | Inherit from the page when blank.                                                      |
+| Drop shadow             | `dropShadow`                 | `false`                  | Soft drop shadow on the words.                                                         |
+| Shadow color / blur     | `shadowColor` / `shadowBlur` | `rgba(0,0,0,0.25)` / `4` | When drop shadow on.                                                                   |
+| Hover highlight         | `hoverHighlight`             | `true`                   | Raise the hovered word's opacity and dim the rest.                                     |
+| Animate                 | `animate`                    | `true`                   | Fade words in on first render and data change.                                         |
+| Animation duration (ms) | `animationDuration`          | `800`                    |                                                                                        |
+| Animation easing        | `animationEasing`            | `Cubic out`              | Linear, Cubic out, Cubic in-out, Quad out, Exp out, Back out, Bounce out, Elastic out. |
+| Animation stagger (ms)  | `animationStagger`           | `15`                     | Delay between words for a cascade fade-in.                                             |
 
 ### Words
 
-| Property | `name` | Default | Description |
-|---|---|---|---|
-| Minimum font size (px) | `minFontSize` | `14` | Font size for the lowest-weight word. |
-| Maximum font size (px) | `maxFontSize` | `72` | Font size for the highest-weight word. |
-| Font size scale | `fontSizeScale` | `Square root` | How weights map to size: **Square root** (recommended), **Linear**, **Logarithmic**. |
-| Font weight | `fontWeight` | `normal` | `normal`, `bold`, or a numeric weight (e.g. `600`). |
-| Font style | `fontStyle` | `Normal` | Normal or Italic. |
-| Spiral type | `spiral` | `Archimedean` | **Archimedean** (round) or **Rectangular** (tighter) packing. |
-| Rotation preset | `rotations` | `None` | Angle set words may rotate to: None, 0/90, -90/90, 0/60/90, Multiples of 30. |
-| Rotation angles (JSON) | `rotationAngles` | blank | JSON array of degrees, e.g. `[0,90]`, overriding the preset. Blank = use the preset. |
-| Padding (px) | `padding` | `2` | Spacing between adjacent words. |
-| Max words | `maxWords` | `80` | Cap to the top-N by weight. `0` = all. |
-| Case transform | `caseTransform` | `None` | None / UPPERCASE / lowercase / Capitalize. |
-| Random seed | `randomSeed` | blank | A number makes the layout deterministic (same every render). Blank = fresh random layout. |
+| Property               | `name`           | Default       | Description                                                                               |
+| ---------------------- | ---------------- | ------------- | ----------------------------------------------------------------------------------------- |
+| Minimum font size (px) | `minFontSize`    | `14`          | Font size for the lowest-weight word.                                                     |
+| Maximum font size (px) | `maxFontSize`    | `72`          | Font size for the highest-weight word.                                                    |
+| Font size scale        | `fontSizeScale`  | `Square root` | How weights map to size: **Square root** (recommended), **Linear**, **Logarithmic**.      |
+| Font weight            | `fontWeight`     | `normal`      | `normal`, `bold`, or a numeric weight (e.g. `600`).                                       |
+| Font style             | `fontStyle`      | `Normal`      | Normal or Italic.                                                                         |
+| Spiral type            | `spiral`         | `Archimedean` | **Archimedean** (round) or **Rectangular** (tighter) packing.                             |
+| Rotation preset        | `rotations`      | `None`        | Angle set words may rotate to: None, 0/90, -90/90, 0/60/90, Multiples of 30.              |
+| Rotation angles (JSON) | `rotationAngles` | blank         | JSON array of degrees, e.g. `[0,90]`, overriding the preset. Blank = use the preset.      |
+| Padding (px)           | `padding`        | `2`           | Spacing between adjacent words.                                                           |
+| Max words              | `maxWords`       | `80`          | Cap to the top-N by weight. `0` = all.                                                    |
+| Case transform         | `caseTransform`  | `None`        | None / UPPERCASE / lowercase / Capitalize.                                                |
+| Random seed            | `randomSeed`     | blank         | A number makes the layout deterministic (same every render). Blank = fresh random layout. |
 
 ### Colors
 
-| Property | `name` | Default | Description |
-|---|---|---|---|
-| Use per-word colors | `useSeriesColors` | `true` | Use each word's own `color` when present (and Color mode is By word). |
-| Color mode | `colorMode` | `By word` | **By word** (ordinal scheme, per-word colors win), **By value** (sequential scheme by weight), **Custom** (cycle the palette). |
-| Color scheme (By word) | `colorScheme` | `Tableau10` | A built-in D3 categorical scheme. |
-| Sequential scheme (By value) | `valueColorScheme` | `Blues` | A sequential scheme: Blues, Greens, Oranges, Purples, Reds, Viridis, Magma, Inferno, Plasma, Cividis, Cool, Warm. |
-| Color palette (Custom) | `colorPalette` | 6-color set | JSON array of colors cycled across words when Color mode is Custom. |
+| Property                     | `name`             | Default     | Description                                                                                                                    |
+| ---------------------------- | ------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Use per-word colors          | `useSeriesColors`  | `true`      | Use each word's own `color` when present (and Color mode is By word).                                                          |
+| Color mode                   | `colorMode`        | `By word`   | **By word** (ordinal scheme, per-word colors win), **By value** (sequential scheme by weight), **Custom** (cycle the palette). |
+| Color scheme (By word)       | `colorScheme`      | `Tableau10` | A built-in D3 categorical scheme.                                                                                              |
+| Sequential scheme (By value) | `valueColorScheme` | `Blues`     | A sequential scheme: Blues, Greens, Oranges, Purples, Reds, Viridis, Magma, Inferno, Plasma, Cividis, Cool, Warm.              |
+| Color palette (Custom)       | `colorPalette`     | 6-color set | JSON array of colors cycled across words when Color mode is Custom.                                                            |
 
 ### Tooltip
 
-| Property | `name` | Default | Description |
-|---|---|---|---|
-| Show tooltip | `showTooltip` | `true` | |
-| Template | `tooltipTemplate` | `{swatch}<strong>{text}</strong>: {formattedValue}` | Tokens: `{text}`, `{value}`, `{formattedValue}`, `{rank}`, `{percent}` (of total weight), `{swatch}` (colored dot), `{color}`. Interpolated values are HTML-escaped. |
-| Follow cursor | `tooltipFollowCursor` | `true` | |
-| Background / Text color | `tooltipBackground` / `tooltipTextColor` | `rgba(17,24,39,0.92)` / `#ffffff` | |
-| Font size | `tooltipFontSize` | `12` | |
+| Property                | `name`                                   | Default                                             | Description                                                                                                                                                          |
+| ----------------------- | ---------------------------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Show tooltip            | `showTooltip`                            | `true`                                              |                                                                                                                                                                      |
+| Template                | `tooltipTemplate`                        | `{swatch}<strong>{text}</strong>: {formattedValue}` | Tokens: `{text}`, `{value}`, `{formattedValue}`, `{rank}`, `{percent}` (of total weight), `{swatch}` (colored dot), `{color}`. Interpolated values are HTML-escaped. |
+| Follow cursor           | `tooltipFollowCursor`                    | `true`                                              |                                                                                                                                                                      |
+| Background / Text color | `tooltipBackground` / `tooltipTextColor` | `rgba(17,24,39,0.92)` / `#ffffff`                   |                                                                                                                                                                      |
+| Font size               | `tooltipFontSize`                        | `12`                                                |                                                                                                                                                                      |
 
 ---
 
 ## Events (actions)
 
-| Action | When | Payload |
-|---|---|---|
-| `CHART_CLICKED` | Click the cloud background (not a word) | `wordCount` |
-| `WORD_CLICKED` | Click a word (drill-in) | `text`, `value`, `color` |
-| `WORD_HOVERED` | Hover a word | `text`, `value` |
+| Action          | When                                    | Payload                  |
+| --------------- | --------------------------------------- | ------------------------ |
+| `CHART_CLICKED` | Click the cloud background (not a word) | `wordCount`              |
+| `WORD_CLICKED`  | Click a word (drill-in)                 | `text`, `value`, `color` |
+| `WORD_HOVERED`  | Hover a word                            | `text`, `value`          |
 
 In UI Builder, add an event handler on (for example) `WORD_CLICKED` to navigate,
 open a record, or set a page parameter using the clicked word's payload.

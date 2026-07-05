@@ -1,12 +1,9 @@
 {
   "components": {
-    "x-1295779-wordcloud-chart-uic": {
+    "x-2114311-wordcloud-chart-uic": {
       "innerComponents": [],
       "uiBuilder": {
-        "associatedTypes": [
-          "global.core",
-          "global.landing-page"
-        ],
+        "associatedTypes": ["global.core", "global.landing-page"],
         "label": "D3 Word Cloud",
         "tileIcon": "./tile-icon/generic-tile-icon.svg",
         "description": "A configurable word cloud rendered with D3.js and the d3-cloud spiral layout. Words are sized by weight, spiral-packed and rotated, with per-word or scheme-driven colors. Restyle it entirely from the property panel and hook into click/hover events.",
@@ -120,9 +117,23 @@
         {
           "name": "hoverHighlight",
           "label": "Display · Hover highlight",
-          "description": "Emphasize a word on mouse-over (raise its opacity and dim the others).",
+          "description": "Emphasize a word on mouse-over (embolden it, and recolor it when Hover color is set).",
           "fieldType": "boolean",
           "defaultValue": true
+        },
+        {
+          "name": "hoverColor",
+          "label": "Display · Hover color (when hover highlight on)",
+          "description": "Color a word turns on hover. Blank = keep the word's own color (bold emphasis only).",
+          "fieldType": "string",
+          "defaultValue": ""
+        },
+        {
+          "name": "hoverDimOthers",
+          "label": "Display · Dim others on hover",
+          "description": "Fade the other words when hovering one, so the hovered word stands out.",
+          "fieldType": "boolean",
+          "defaultValue": false
         },
         {
           "name": "animate",
@@ -361,6 +372,125 @@
           "fieldType": "json"
         },
         {
+          "name": "colorScaleType",
+          "label": "Color scale · Color scale type",
+          "description": "How values map to colors when Color mode is By value: sequential (single hue ramp), diverging (two hues around a midpoint), or quantize (discrete steps).",
+          "fieldType": "choice",
+          "defaultValue": "sequential",
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "Sequential", "value": "sequential" },
+              { "label": "Diverging", "value": "diverging" },
+              { "label": "Quantize", "value": "quantize" }
+            ]
+          }
+        },
+        {
+          "name": "customColorStart",
+          "label": "Color scale · Custom start color",
+          "description": "Low-end color of a custom gradient used by the By value scale. Set both start and end colors to override the Sequential scheme with your own gradient.",
+          "fieldType": "string",
+          "defaultValue": ""
+        },
+        {
+          "name": "customColorEnd",
+          "label": "Color scale · Custom end color",
+          "description": "High-end color of a custom gradient used by the By value scale. Set both start and end colors to override the Sequential scheme with your own gradient.",
+          "fieldType": "string",
+          "defaultValue": ""
+        },
+        {
+          "name": "reverseColors",
+          "label": "Color scale · Reverse colors",
+          "description": "Reverse the direction of the By value color scale.",
+          "fieldType": "boolean",
+          "defaultValue": false
+        },
+        {
+          "name": "colorMin",
+          "label": "Color scale · Color domain min",
+          "description": "Fix the low end of the By value color domain. Leave blank to use the data minimum.",
+          "fieldType": "number"
+        },
+        {
+          "name": "colorMax",
+          "label": "Color scale · Color domain max",
+          "description": "Fix the high end of the By value color domain. Leave blank to use the data maximum.",
+          "fieldType": "number"
+        },
+        {
+          "name": "divergingMidpoint",
+          "label": "Color scale · Diverging midpoint",
+          "description": "Midpoint value for the diverging scale. Leave blank to use the data mean.",
+          "fieldType": "number"
+        },
+        {
+          "name": "quantizeSteps",
+          "label": "Color scale · Quantize steps",
+          "description": "Number of discrete color steps when the scale type is 'quantize'.",
+          "fieldType": "number",
+          "defaultValue": 5
+        },
+        {
+          "name": "showColorLegend",
+          "label": "Legend · Show color legend",
+          "description": "Show a gradient color legend for the value-to-color scale (when Color mode is By value).",
+          "fieldType": "boolean",
+          "defaultValue": true
+        },
+        {
+          "name": "colorLegendPosition",
+          "label": "Legend · Color legend position",
+          "description": "Where to place the color legend.",
+          "fieldType": "choice",
+          "defaultValue": "bottom",
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "Bottom", "value": "bottom" },
+              { "label": "Right", "value": "right" }
+            ]
+          }
+        },
+        {
+          "name": "colorLegendTitlePosition",
+          "label": "Legend · Legend title position",
+          "description": "Where the optional legend title sits relative to the legend. Top/Bottom apply when the legend is on the bottom; Left/Right apply when it is on the right.",
+          "fieldType": "choice",
+          "defaultValue": "top",
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "Top", "value": "top" },
+              { "label": "Bottom", "value": "bottom" },
+              { "label": "Left", "value": "left" },
+              { "label": "Right", "value": "right" }
+            ]
+          }
+        },
+        {
+          "name": "colorLegendMargin",
+          "label": "Legend · Color legend margin (px)",
+          "description": "Gap (px) between the word cloud and the legend. Applies below the cloud when the legend is on the bottom, and to the right of the cloud when it is on the right.",
+          "fieldType": "number",
+          "defaultValue": 8
+        },
+        {
+          "name": "colorLegendTitle",
+          "label": "Color legend · Title",
+          "description": "Optional caption shown next to the color legend. Leave blank to hide.",
+          "fieldType": "string",
+          "defaultValue": ""
+        },
+        {
+          "name": "colorLegendFormat",
+          "label": "Color legend · Tick format",
+          "description": "D3 number format specifier for the legend ticks and the {formattedValue} tooltip token (e.g. \".0f\", \",.0f\", \"$,.0f\", \".0%\", \".2s\"). Blank = default.",
+          "fieldType": "string",
+          "defaultValue": ""
+        },
+        {
           "name": "showTooltip",
           "label": "Tooltip · Show tooltip",
           "description": "Show a hover tooltip on each word.",
@@ -409,7 +539,11 @@
           "label": "Chart clicked",
           "description": "Fired when the user clicks the cloud background (not a specific word).",
           "payload": [
-            { "name": "wordCount", "label": "Number of words", "description": "How many words are currently laid out." }
+            {
+              "name": "wordCount",
+              "label": "Number of words",
+              "description": "How many words are currently laid out."
+            }
           ]
         },
         {
@@ -417,9 +551,21 @@
           "label": "Word clicked",
           "description": "Fired when the user clicks an individual word. Use to drill into details for that term.",
           "payload": [
-            { "name": "text", "label": "Word", "description": "The clicked word's text." },
-            { "name": "value", "label": "Value", "description": "The word's weight." },
-            { "name": "color", "label": "Color", "description": "The color the word was rendered in." }
+            {
+              "name": "text",
+              "label": "Word",
+              "description": "The clicked word's text."
+            },
+            {
+              "name": "value",
+              "label": "Value",
+              "description": "The word's weight."
+            },
+            {
+              "name": "color",
+              "label": "Color",
+              "description": "The color the word was rendered in."
+            }
           ]
         },
         {
@@ -427,12 +573,20 @@
           "label": "Word hovered",
           "description": "Fired when the user hovers a word. Useful for syncing external tooltips or details panels.",
           "payload": [
-            { "name": "text", "label": "Word", "description": "The hovered word's text." },
-            { "name": "value", "label": "Value", "description": "The word's weight." }
+            {
+              "name": "text",
+              "label": "Word",
+              "description": "The hovered word's text."
+            },
+            {
+              "name": "value",
+              "label": "Value",
+              "description": "The word's weight."
+            }
           ]
         }
       ]
     }
   },
-  "scopeName": "x_1295779_word_0"
+  "scopeName": "x_2114311_word_0"
 }

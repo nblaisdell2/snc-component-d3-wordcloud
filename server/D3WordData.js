@@ -3,7 +3,7 @@
  * Client callable = false)
  * ---------------------------------------------------------------------------
  * Reusable transform that turns platform data into the JSON shape expected by
- * the x-1295779-wordcloud-chart-uic component's "Data * Words" property:
+ * the x-2114311-wordcloud-chart-uic component's "Data * Words" property:
  *
  *   [ { text: "<word>", value: <weight>, color?: "#hex" }, ... ]
  *
@@ -23,7 +23,6 @@
  */
 var D3WordData = Class.create();
 D3WordData.prototype = {
-
 	initialize: function () {},
 
 	/**
@@ -42,10 +41,11 @@ D3WordData.prototype = {
 		if (!table || !field) {
 			return [];
 		}
-		var metric = (this._str(cfg.metric) || 'count').toLowerCase();
+		var metric = (this._str(cfg.metric) || "count").toLowerCase();
 		var valueField = this._str(cfg.valueField);
-		var useDisplay = cfg.useDisplayValue !== false && cfg.useDisplayValue !== 'false';
-		if (metric !== 'count' && !valueField) {
+		var useDisplay =
+			cfg.useDisplayValue !== false && cfg.useDisplayValue !== "false";
+		if (metric !== "count" && !valueField) {
 			return []; // sum/avg/min/max need a numeric field
 		}
 
@@ -54,8 +54,8 @@ D3WordData.prototype = {
 			ga.addEncodedQuery(cfg.filter);
 		}
 		ga.groupBy(field);
-		if (metric === 'count') {
-			ga.addAggregate('COUNT');
+		if (metric === "count") {
+			ga.addAggregate("COUNT");
 		} else {
 			ga.addAggregate(metric.toUpperCase(), valueField);
 		}
@@ -65,14 +65,14 @@ D3WordData.prototype = {
 		while (ga.next()) {
 			var label = useDisplay ? ga.getDisplayValue(field) : ga.getValue(field);
 			var value;
-			if (metric === 'count') {
-				value = parseInt(ga.getAggregate('COUNT'), 10);
+			if (metric === "count") {
+				value = parseInt(ga.getAggregate("COUNT"), 10);
 			} else {
 				value = parseFloat(ga.getAggregate(metric.toUpperCase(), valueField));
 			}
 			rows.push({
 				text: this._blank(label),
-				value: isNaN(value) ? 0 : value
+				value: isNaN(value) ? 0 : value,
 			});
 		}
 		return this._finalize(rows, cfg);
@@ -95,12 +95,19 @@ D3WordData.prototype = {
 			return [];
 		}
 		var minLength = parseInt(cfg.minLength, 10);
-		if (isNaN(minLength) || minLength < 1) { minLength = 3; }
+		if (isNaN(minLength) || minLength < 1) {
+			minLength = 3;
+		}
 		var minCount = parseInt(cfg.minCount, 10);
-		if (isNaN(minCount) || minCount < 1) { minCount = 1; }
-		var caseInsensitive = cfg.caseInsensitive !== false && cfg.caseInsensitive !== 'false';
+		if (isNaN(minCount) || minCount < 1) {
+			minCount = 1;
+		}
+		var caseInsensitive =
+			cfg.caseInsensitive !== false && cfg.caseInsensitive !== "false";
 		var recordLimit = parseInt(cfg.recordLimit, 10);
-		if (isNaN(recordLimit) || recordLimit <= 0) { recordLimit = 5000; }
+		if (isNaN(recordLimit) || recordLimit <= 0) {
+			recordLimit = 5000;
+		}
 
 		var stop = this._buildStopWords(cfg.stopWords, caseInsensitive);
 
@@ -111,17 +118,23 @@ D3WordData.prototype = {
 		gr.setLimit(recordLimit);
 		gr.query();
 
-		var counts = {};   // key -> count
-		var display = {};   // key -> first-seen display form
+		var counts = {}; // key -> count
+		var display = {}; // key -> first-seen display form
 		while (gr.next()) {
 			var raw = gr.getValue(textField);
-			if (raw === null || raw === undefined) { continue; }
-			var tokens = this._tokenize('' + raw);
+			if (raw === null || raw === undefined) {
+				continue;
+			}
+			var tokens = this._tokenize("" + raw);
 			for (var i = 0; i < tokens.length; i++) {
 				var tok = tokens[i];
-				if (tok.length < minLength) { continue; }
+				if (tok.length < minLength) {
+					continue;
+				}
 				var key = caseInsensitive ? tok.toLowerCase() : tok;
-				if (stop[key]) { continue; }
+				if (stop[key]) {
+					continue;
+				}
 				if (counts[key] === undefined) {
 					counts[key] = 0;
 					display[key] = caseInsensitive ? key : tok;
@@ -147,9 +160,9 @@ D3WordData.prototype = {
 	fromRows: function (rows, cfg) {
 		cfg = cfg || {};
 		rows = rows || [];
-		var textField = this._str(cfg.textField) || 'text';
-		var valueField = this._str(cfg.valueField) || 'value';
-		var metric = (this._str(cfg.metric) || 'sum').toLowerCase();
+		var textField = this._str(cfg.textField) || "text";
+		var valueField = this._str(cfg.valueField) || "value";
+		var metric = (this._str(cfg.metric) || "sum").toLowerCase();
 
 		var bucket = {};
 		var counts = {};
@@ -157,23 +170,36 @@ D3WordData.prototype = {
 		for (var i = 0; i < rows.length; i++) {
 			var r = rows[i] || {};
 			var text = this._blank(this._readField(r, textField));
-			if (text === '(empty)') { continue; }
+			if (text === "(empty)") {
+				continue;
+			}
 			var v = parseFloat(this._readField(r, valueField));
-			if (isNaN(v)) { v = (metric === 'count') ? 1 : 0; }
+			if (isNaN(v)) {
+				v = metric === "count" ? 1 : 0;
+			}
 			if (bucket[text] === undefined) {
-				bucket[text] = (metric === 'count') ? 1 : v;
+				bucket[text] = metric === "count" ? 1 : v;
 				counts[text] = 1;
 				order.push(text);
 			} else {
-				if (metric === 'count') { bucket[text] += 1; }
-				else if (metric === 'min') { bucket[text] = Math.min(bucket[text], v); }
-				else if (metric === 'max') { bucket[text] = Math.max(bucket[text], v); }
-				else { bucket[text] += v; }
+				if (metric === "count") {
+					bucket[text] += 1;
+				} else if (metric === "min") {
+					bucket[text] = Math.min(bucket[text], v);
+				} else if (metric === "max") {
+					bucket[text] = Math.max(bucket[text], v);
+				} else {
+					bucket[text] += v;
+				}
 				counts[text]++;
 			}
 		}
-		if (metric === 'avg') {
-			for (var t in bucket) { if (bucket.hasOwnProperty(t)) { bucket[t] = bucket[t] / counts[t]; } }
+		if (metric === "avg") {
+			for (var t in bucket) {
+				if (bucket.hasOwnProperty(t)) {
+					bucket[t] = bucket[t] / counts[t];
+				}
+			}
 		}
 		var out = [];
 		for (var j = 0; j < order.length; j++) {
@@ -188,14 +214,21 @@ D3WordData.prototype = {
 	_finalize: function (rows, cfg) {
 		var max = parseInt(cfg.maxWords, 10);
 		if (!isNaN(max) && max > 0 && rows.length > max) {
-			rows = rows.slice().sort(function (a, b) { return b.value - a.value; }).slice(0, max);
+			rows = rows
+				.slice()
+				.sort(function (a, b) {
+					return b.value - a.value;
+				})
+				.slice(0, max);
 		}
 		var parsedColors = this._parseColors(cfg.colors);
 		var out = [];
 		for (var i = 0; i < rows.length; i++) {
 			var entry = { text: String(rows[i].text), value: rows[i].value };
 			var color = this._colorFor(parsedColors, rows[i].text, i);
-			if (color) { entry.color = color; }
+			if (color) {
+				entry.color = color;
+			}
 			out.push(entry);
 		}
 		return out;
@@ -204,12 +237,14 @@ D3WordData.prototype = {
 	/** Split a free-text string into word tokens (ES5-safe). */
 	_tokenize: function (s) {
 		// strip HTML tags, then split on anything that is not a letter/number/'/-
-		var cleaned = ('' + s).replace(/<[^>]*>/g, ' ');
+		var cleaned = ("" + s).replace(/<[^>]*>/g, " ");
 		var parts = cleaned.split(/[^A-Za-z0-9'\-]+/);
 		var out = [];
 		for (var i = 0; i < parts.length; i++) {
-			var p = parts[i].replace(/^[-']+|[-']+$/g, '');
-			if (p) { out.push(p); }
+			var p = parts[i].replace(/^[-']+|[-']+$/g, "");
+			if (p) {
+				out.push(p);
+			}
 		}
 		return out;
 	},
@@ -224,90 +259,217 @@ D3WordData.prototype = {
 		}
 		var list = [];
 		if (extra) {
-			if (Object.prototype.toString.call(extra) === '[object Array]') {
+			if (Object.prototype.toString.call(extra) === "[object Array]") {
 				list = extra;
 			} else {
-				list = ('' + extra).split(',');
+				list = ("" + extra).split(",");
 			}
 		}
 		for (i = 0; i < list.length; i++) {
 			var w = this._str(list[i]);
-			if (w) { map[caseInsensitive ? w.toLowerCase() : w] = true; }
+			if (w) {
+				map[caseInsensitive ? w.toLowerCase() : w] = true;
+			}
 		}
 		return map;
 	},
 
 	_defaultStopWords: function () {
-		return ['the', 'a', 'an', 'and', 'or', 'but', 'if', 'then', 'else', 'when',
-			'at', 'by', 'for', 'with', 'about', 'against', 'between', 'into',
-			'through', 'during', 'before', 'after', 'above', 'below', 'to', 'from',
-			'up', 'down', 'in', 'out', 'on', 'off', 'over', 'under', 'again',
-			'further', 'once', 'here', 'there', 'all', 'any', 'both', 'each',
-			'few', 'more', 'most', 'other', 'some', 'such', 'no', 'nor', 'not',
-			'only', 'own', 'same', 'so', 'than', 'too', 'very', 'can', 'will',
-			'just', 'should', 'now', 'is', 'are', 'was', 'were', 'be', 'been',
-			'being', 'have', 'has', 'had', 'having', 'do', 'does', 'did', 'doing',
-			'this', 'that', 'these', 'those', 'i', 'you', 'he', 'she', 'it', 'we',
-			'they', 'me', 'him', 'her', 'us', 'them', 'my', 'your', 'his', 'its',
-			'our', 'their', 'what', 'which', 'who', 'whom', 'as', 'of', 'because',
-			'while', 'would', 'could', 'also', 'please', 'thanks', 'thank', 'hi',
-			'hello', 'regards', 'dear'];
+		return [
+			"the",
+			"a",
+			"an",
+			"and",
+			"or",
+			"but",
+			"if",
+			"then",
+			"else",
+			"when",
+			"at",
+			"by",
+			"for",
+			"with",
+			"about",
+			"against",
+			"between",
+			"into",
+			"through",
+			"during",
+			"before",
+			"after",
+			"above",
+			"below",
+			"to",
+			"from",
+			"up",
+			"down",
+			"in",
+			"out",
+			"on",
+			"off",
+			"over",
+			"under",
+			"again",
+			"further",
+			"once",
+			"here",
+			"there",
+			"all",
+			"any",
+			"both",
+			"each",
+			"few",
+			"more",
+			"most",
+			"other",
+			"some",
+			"such",
+			"no",
+			"nor",
+			"not",
+			"only",
+			"own",
+			"same",
+			"so",
+			"than",
+			"too",
+			"very",
+			"can",
+			"will",
+			"just",
+			"should",
+			"now",
+			"is",
+			"are",
+			"was",
+			"were",
+			"be",
+			"been",
+			"being",
+			"have",
+			"has",
+			"had",
+			"having",
+			"do",
+			"does",
+			"did",
+			"doing",
+			"this",
+			"that",
+			"these",
+			"those",
+			"i",
+			"you",
+			"he",
+			"she",
+			"it",
+			"we",
+			"they",
+			"me",
+			"him",
+			"her",
+			"us",
+			"them",
+			"my",
+			"your",
+			"his",
+			"its",
+			"our",
+			"their",
+			"what",
+			"which",
+			"who",
+			"whom",
+			"as",
+			"of",
+			"because",
+			"while",
+			"would",
+			"could",
+			"also",
+			"please",
+			"thanks",
+			"thank",
+			"hi",
+			"hello",
+			"regards",
+			"dear",
+		];
 	},
 
 	_parseColors: function (colors) {
-		if (!colors) { return null; }
-		if (typeof colors === 'string') {
-			var s = colors.replace(/^\s+|\s+$/g, '');
-			if (!s) { return null; }
+		if (!colors) {
+			return null;
+		}
+		if (typeof colors === "string") {
+			var s = colors.replace(/^\s+|\s+$/g, "");
+			if (!s) {
+				return null;
+			}
 			try {
 				colors = JSON.parse(s);
 			} catch (e) {
-				colors = s.split(',');
+				colors = s.split(",");
 				for (var i = 0; i < colors.length; i++) {
-					colors[i] = colors[i].replace(/^\s+|\s+$/g, '');
+					colors[i] = colors[i].replace(/^\s+|\s+$/g, "");
 				}
 			}
 		}
-		if (Object.prototype.toString.call(colors) === '[object Array]') {
-			return { type: 'array', value: colors };
+		if (Object.prototype.toString.call(colors) === "[object Array]") {
+			return { type: "array", value: colors };
 		}
-		if (typeof colors === 'object') {
-			return { type: 'map', value: colors };
+		if (typeof colors === "object") {
+			return { type: "map", value: colors };
 		}
 		return null;
 	},
 
 	_colorFor: function (parsed, label, index) {
-		if (!parsed) { return null; }
-		if (parsed.type === 'array') {
-			if (!parsed.value.length) { return null; }
+		if (!parsed) {
+			return null;
+		}
+		if (parsed.type === "array") {
+			if (!parsed.value.length) {
+				return null;
+			}
 			return parsed.value[index % parsed.value.length];
 		}
-		if (parsed.type === 'map') {
+		if (parsed.type === "map") {
 			return parsed.value[label] || null;
 		}
 		return null;
 	},
 
 	_readField: function (obj, field) {
-		if (!field) { return ''; }
-		var v = obj[field];
-		if (v && typeof v === 'object') {
-			if (typeof v.getDisplayValue === 'function') { return v.getDisplayValue(); }
-			if (v.displayValue !== undefined) { return v.displayValue; }
-			if (v.value !== undefined) { return v.value; }
+		if (!field) {
+			return "";
 		}
-		return (v === undefined || v === null) ? '' : v;
+		var v = obj[field];
+		if (v && typeof v === "object") {
+			if (typeof v.getDisplayValue === "function") {
+				return v.getDisplayValue();
+			}
+			if (v.displayValue !== undefined) {
+				return v.displayValue;
+			}
+			if (v.value !== undefined) {
+				return v.value;
+			}
+		}
+		return v === undefined || v === null ? "" : v;
 	},
 
 	_str: function (v) {
-		return (v === undefined || v === null) ? '' : ('' + v).replace(/^\s+|\s+$/g, '');
+		return v === undefined || v === null
+			? ""
+			: ("" + v).replace(/^\s+|\s+$/g, "");
 	},
 
 	_blank: function (v) {
-		var s = (v === undefined || v === null) ? '' : ('' + v);
-		return s === '' ? '(empty)' : s;
+		var s = v === undefined || v === null ? "" : "" + v;
+		return s === "" ? "(empty)" : s;
 	},
 
-	type: 'D3WordData'
+	type: "D3WordData",
 };

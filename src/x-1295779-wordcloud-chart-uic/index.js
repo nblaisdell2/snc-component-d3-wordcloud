@@ -1,10 +1,15 @@
-import { createCustomElement, actionTypes } from '@servicenow/ui-core';
-import snabbdom from '@servicenow/ui-renderer-snabbdom';
-import styles from './styles.scss';
-import { drawChart } from './chart';
-import { SAMPLE_WORDS } from './sampleData';
+import { createCustomElement, actionTypes } from "@servicenow/ui-core";
+import snabbdom from "@servicenow/ui-renderer-snabbdom";
+import styles from "./styles.scss";
+import { drawChart } from "./chart";
+import { SAMPLE_WORDS } from "./sampleData";
 
-const { COMPONENT_RENDERED, COMPONENT_DOM_READY, COMPONENT_PROPERTY_CHANGED, COMPONENT_DISCONNECTED } = actionTypes;
+const {
+	COMPONENT_RENDERED,
+	COMPONENT_DOM_READY,
+	COMPONENT_PROPERTY_CHANGED,
+	COMPONENT_DISCONNECTED,
+} = actionTypes;
 
 /**
  * The view only renders a single stable container. D3 owns everything inside it
@@ -17,12 +22,13 @@ const view = () => <div className="wc-root" />;
 /** Resolve the D3 mount node inside the (open) shadow root. */
 const getContainer = (host) =>
 	host && host.shadowRoot
-		? host.shadowRoot.querySelector('.wc-root') || host.shadowRoot.querySelector('div')
+		? host.shadowRoot.querySelector(".wc-root") ||
+			host.shadowRoot.querySelector("div")
 		: null;
 
 /** Coerce a UI Builder value into a CSS length ("50%", "12px"; bare numbers -> px). */
 const cssLen = (v, fallback) => {
-	if (v === undefined || v === null || v === '') return fallback;
+	if (v === undefined || v === null || v === "") return fallback;
 	return /^\d+(\.\d+)?$/.test(String(v)) ? `${v}px` : String(v);
 };
 
@@ -31,20 +37,22 @@ const render = ({ host, properties, dispatch }) => {
 	const container = getContainer(host);
 	if (!container) return;
 	// Configurable outer footprint so the widget need not span the full page width.
-	host.style.display = 'block';
-	host.style.boxSizing = 'border-box';
-	host.style.width = cssLen(properties.componentWidth, '100%');
-	host.style.maxWidth = '100%';
-	host.style.padding = cssLen(properties.componentPadding, '0');
+	host.style.display = "block";
+	host.style.boxSizing = "border-box";
+	host.style.width = cssLen(properties.componentWidth, "100%");
+	host.style.maxWidth = "100%";
+	host.style.padding = cssLen(properties.componentPadding, "0");
 	// optional widget border (Header & border section)
 	const borderW = parseFloat(properties.borderWidth) || 0;
-	host.style.border = properties.borderColor && borderW > 0
-		? `${borderW}px solid ${properties.borderColor}`
-		: 'none';
-	host.style.borderRadius = cssLen(properties.borderRadius, '0');
-	const words = Array.isArray(properties.words) && properties.words.length
-		? properties.words
-		: SAMPLE_WORDS;
+	host.style.border =
+		properties.borderColor && borderW > 0
+			? `${borderW}px solid ${properties.borderColor}`
+			: "none";
+	host.style.borderRadius = cssLen(properties.borderRadius, "0");
+	const words =
+		Array.isArray(properties.words) && properties.words.length
+			? properties.words
+			: SAMPLE_WORDS;
 	const effectiveProps = { ...properties, words };
 	// stash latest inputs so the ResizeObserver can redraw on container resize
 	host._wcLast = { container, props: effectiveProps, dispatch };
@@ -53,16 +61,18 @@ const render = ({ host, properties, dispatch }) => {
 		// Record the width we just drew at so the ResizeObserver can distinguish a real
 		// resize from its own initial/no-op callback - that callback would otherwise
 		// repaint with animation off and snap the fade-in straight to its end state.
-		host._wcWidth = container.getBoundingClientRect().width || container.clientWidth || 0;
+		host._wcWidth =
+			container.getBoundingClientRect().width || container.clientWidth || 0;
 	} catch (e) {
 		// Safety net: surface a render failure instead of failing silently.
 		container.textContent = `Chart error: ${e && e.message ? e.message : String(e)}`;
 		// eslint-disable-next-line no-console
-		if (typeof console !== 'undefined') console.error('[wordcloud] render failed', e);
+		if (typeof console !== "undefined")
+			console.error("[wordcloud] render failed", e);
 	}
 };
 
-createCustomElement('x-1295779-wordcloud-chart-uic', {
+createCustomElement("x-2114311-wordcloud-chart-uic", {
 	renderer: { type: snabbdom },
 	view,
 	styles,
@@ -70,48 +80,75 @@ createCustomElement('x-1295779-wordcloud-chart-uic', {
 		// Keep in sync with now-ui.json. JSON-typed defaults (words, palette,
 		// rotationAngles) live HERE, not in the manifest.
 		words: { default: SAMPLE_WORDS },
-		chartTitle: { default: 'Top Terms' },
+		chartTitle: { default: "Top Terms" },
 		titleFontSize: { default: 18 },
-		titleColor: { default: '#374151' },
-		componentWidth: { default: '50%' },
-		componentPadding: { default: '12px' },
-		backgroundColor: { default: 'transparent' },
-		borderColor: { default: '' },
+		titleColor: { default: "#374151" },
+		componentWidth: { default: "50%" },
+		componentPadding: { default: "12px" },
+		backgroundColor: { default: "transparent" },
+		borderColor: { default: "" },
 		borderWidth: { default: 0 },
 		borderRadius: { default: 0 },
 		chartHeight: { default: 360 },
-		fontFamily: { default: '' },
+		fontFamily: { default: "" },
 		dropShadow: { default: false },
-		shadowColor: { default: 'rgba(0,0,0,0.25)' },
+		shadowColor: { default: "rgba(0,0,0,0.25)" },
 		shadowBlur: { default: 4 },
 		hoverHighlight: { default: true },
+		hoverColor: { default: "" },
+		hoverDimOthers: { default: false },
 		animate: { default: true },
 		animationDuration: { default: 800 },
-		animationEasing: { default: 'cubicOut' },
+		animationEasing: { default: "cubicOut" },
 		animationStagger: { default: 15 },
 		minFontSize: { default: 14 },
 		maxFontSize: { default: 72 },
-		fontSizeScale: { default: 'sqrt' },
-		fontWeight: { default: 'normal' },
-		fontStyle: { default: 'normal' },
-		spiral: { default: 'archimedean' },
-		rotations: { default: 'none' },
+		fontSizeScale: { default: "sqrt" },
+		fontWeight: { default: "normal" },
+		fontStyle: { default: "normal" },
+		spiral: { default: "archimedean" },
+		rotations: { default: "none" },
 		rotationAngles: { default: null },
 		padding: { default: 2 },
 		maxWords: { default: 80 },
-		caseTransform: { default: 'none' },
+		caseTransform: { default: "none" },
 		randomSeed: { default: null },
 		useSeriesColors: { default: true },
-		colorMode: { default: 'byWord' },
-		colorScheme: { default: 'tableau10' },
-		valueColorScheme: { default: 'blues' },
-		colorPalette: { default: ['#2E93fA', '#66DA26', '#546E7A', '#E91E63', '#FF9800', '#9C27B0'] },
+		colorMode: { default: "byWord" },
+		colorScheme: { default: "tableau10" },
+		valueColorScheme: { default: "blues" },
+		colorPalette: {
+			default: [
+				"#2E93fA",
+				"#66DA26",
+				"#546E7A",
+				"#E91E63",
+				"#FF9800",
+				"#9C27B0",
+			],
+		},
+		colorScaleType: { default: "sequential" },
+		customColorStart: { default: "" },
+		customColorEnd: { default: "" },
+		reverseColors: { default: false },
+		colorMin: { default: null },
+		colorMax: { default: null },
+		divergingMidpoint: { default: null },
+		quantizeSteps: { default: 5 },
+		showColorLegend: { default: true },
+		colorLegendPosition: { default: "bottom" },
+		colorLegendTitlePosition: { default: "top" },
+		colorLegendMargin: { default: 8 },
+		colorLegendTitle: { default: "" },
+		colorLegendFormat: { default: "" },
 		showTooltip: { default: true },
-		tooltipTemplate: { default: '{swatch}<strong>{text}</strong>: {formattedValue}' },
+		tooltipTemplate: {
+			default: "{swatch}<strong>{text}</strong>: {formattedValue}",
+		},
 		tooltipFollowCursor: { default: true },
-		tooltipBackground: { default: 'rgba(17,24,39,0.92)' },
-		tooltipTextColor: { default: '#ffffff' },
-		tooltipFontSize: { default: 12 }
+		tooltipBackground: { default: "rgba(17,24,39,0.92)" },
+		tooltipTextColor: { default: "#ffffff" },
+		tooltipFontSize: { default: 12 },
 	},
 	actionHandlers: {
 		// Fires after each (re)render - covers initial paint.
@@ -124,11 +161,14 @@ createCustomElement('x-1295779-wordcloud-chart-uic', {
 		[COMPONENT_DOM_READY]: (coeffects) => {
 			const { host } = coeffects;
 			render(coeffects);
-			if (typeof ResizeObserver !== 'undefined' && !host._wcResizeObserver) {
+			if (typeof ResizeObserver !== "undefined" && !host._wcResizeObserver) {
 				const ro = new ResizeObserver(() => {
 					const last = host._wcLast;
 					if (!last || !last.container) return;
-					const w = last.container.getBoundingClientRect().width || last.container.clientWidth || 0;
+					const w =
+						last.container.getBoundingClientRect().width ||
+						last.container.clientWidth ||
+						0;
 					const prevW = host._wcWidth || 0;
 					// Only redraw on a genuine width change. observe() fires an initial
 					// no-op callback; ignoring it (and height-only changes) keeps the
@@ -136,7 +176,11 @@ createCustomElement('x-1295779-wordcloud-chart-uic', {
 					if (Math.abs(w - prevW) < 1) return;
 					const wasUnsized = prevW < 1; // first real width after a 0-width initial measure
 					host._wcWidth = w;
-					drawChart(last.container, { ...last.props, animate: wasUnsized ? last.props.animate : false }, last.dispatch);
+					drawChart(
+						last.container,
+						{ ...last.props, animate: wasUnsized ? last.props.animate : false },
+						last.dispatch,
+					);
 				});
 				const target = getContainer(host);
 				if (target) {
@@ -150,6 +194,6 @@ createCustomElement('x-1295779-wordcloud-chart-uic', {
 				host._wcResizeObserver.disconnect();
 				host._wcResizeObserver = null;
 			}
-		}
-	}
+		},
+	},
 });

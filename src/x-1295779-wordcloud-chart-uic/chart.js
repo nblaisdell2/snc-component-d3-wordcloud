@@ -27,7 +27,8 @@
  * (CHART_CLICKED / WORD_CLICKED / WORD_HOVERED) so page authors can hook them.
  */
 import { select } from 'd3-selection';
-import { scaleSqrt, scaleLinear, scaleLog, scaleOrdinal, scaleSequential } from 'd3-scale';
+import { scaleSqrt, scaleLinear, scaleLog, scaleOrdinal, scaleSequential, scaleDiverging, scaleQuantize } from 'd3-scale';
+import { axisBottom, axisRight } from 'd3-axis';
 import {
 	schemeCategory10, schemeTableau10, schemeSet2, schemeSet3,
 	schemePaired, schemeDark2, schemePastel1, schemeAccent,
@@ -39,6 +40,9 @@ import {
 	easeLinear, easeCubicOut, easeCubicInOut, easeQuadOut,
 	easeExpOut, easeBackOut, easeBounceOut, easeElasticOut
 } from 'd3-ease';
+import { format } from 'd3-format';
+import { color as d3color } from 'd3-color';
+import { interpolateHcl } from 'd3-interpolate';
 import cloud from 'd3-cloud';
 
 // Named categorical schemes selectable via the `colorScheme` property (By word).
@@ -158,6 +162,15 @@ export function drawChart(container, props, dispatch) {
 		? props.colorPalette
 		: ['#2E93fA', '#66DA26', '#546E7A', '#E91E63', '#FF9800', '#9C27B0'];
 
+	// By-value color scale controls (sequential / diverging / quantize, domain,
+	// reverse, and an optional custom HCL gradient). These only affect byValue.
+	const colorScaleType = ['sequential', 'diverging', 'quantize'].includes(props.colorScaleType) ? props.colorScaleType : 'sequential';
+	const customColorStart = d3color(props.customColorStart) ? props.customColorStart : '';
+	const customColorEnd = d3color(props.customColorEnd) ? props.customColorEnd : '';
+	const useCustomGradient = !!(customColorStart && customColorEnd);
+	const reverseColors = props.reverseColors === true;
+	const quantizeSteps = Math.max(2, Math.round(num(props.quantizeSteps, 5)));
+
 	const animationDuration = Math.max(0, num(props.animationDuration, 800));
 	const animate = props.animate !== false && animationDuration > 0;
 	const animationStagger = Math.max(0, num(props.animationStagger, 0));
@@ -166,6 +179,20 @@ export function drawChart(container, props, dispatch) {
 	const dropShadow = props.dropShadow === true;
 	const shadowBlur = Math.max(0, num(props.shadowBlur, 4));
 	const hoverHighlight = props.hoverHighlight !== false;
+	const hoverColor = props.hoverColor || '';
+	const hoverDimOthers = props.hoverDimOthers === true;
+
+	const showColorLegend = props.showColorLegend !== false;
+	const colorLegendPosition = props.colorLegendPosition === 'right' ? 'right' : 'bottom';
+	const colorLegendTitle = props.colorLegendTitle || '';
+	const colorLegendMargin = Math.max(0, num(props.colorLegendMargin, 8));
+	const colorLegendTitlePosition = ['top', 'bottom', 'left', 'right'].includes(props.colorLegendTitlePosition)
+		? props.colorLegendTitlePosition
+		: 'top';
+	const legendFmt = (() => {
+		if (isBlank(props.colorLegendFormat)) return (n) => `${n}`;
+		try { return format(props.colorLegendFormat); } catch (e) { return (n) => `${n}`; }
+	})();
 
 	const backgroundColor = props.backgroundColor || 'transparent';
 	const chartTitle = props.chartTitle || '';
@@ -288,11 +315,37 @@ export function drawChart(container, props, dispatch) {
 	// ----- color resolution -----
 	const schemeArr = COLOR_SCHEMES[colorScheme] || schemeTableau10;
 	const ordinal = scaleOrdinal().range(schemeArr).domain(words.map((w) => w.text));
-	const seqInterp = SEQ_SCHEMES[valueColorScheme] || interpolateBlues;
-	// shift the sequential domain a touch so the lowest weight isn't near-white
-	const seq = scaleSequential().domain([vMin - (vMax - vMin) * 0.15, vMax]).interpolator(seqInterp);
+
+	// By-value scale: the Color scale controls (type / domain / reverse / custom
+	// gradient / quantize) drive it, mirroring the calendar's value-color pipeline.
+	// A custom start+end gradient (interpolated in HCL) overrides the scheme.
+	const meanVal = values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0;
+	// default sequential domain shifts the low end a touch so the lightest word
+	// isn't near-white; explicit colorMin/colorMax fix the domain when provided.
+	const seqLo = vMin - (vMax - vMin) * 0.15;
+	const domMin = isBlank(props.colorMin) ? seqLo : num(props.colorMin, seqLo);
+	let domMax = isBlank(props.colorMax) ? vMax : num(props.colorMax, vMax);
+	if (domMax === domMin) domMax = domMin + 1;
+	const baseInterp = useCustomGradient
+		? interpolateHcl(customColorStart, customColorEnd)
+		: (SEQ_SCHEMES[valueColorScheme] || interpolateBlues);
+	const valueInterp = reverseColors ? (t) => baseInterp(1 - t) : baseInterp;
+	let valueScale;
+	if (colorScaleType === 'diverging') {
+		const autoMid = (meanVal >= domMin && meanVal <= domMax) ? meanVal : (domMin + domMax) / 2;
+		const mid = isBlank(props.divergingMidpoint) ? autoMid : num(props.divergingMidpoint, autoMid);
+		valueScale = scaleDiverging([domMin, mid, domMax], valueInterp).clamp(true);
+	} else if (colorScaleType === 'quantize') {
+		const range = [];
+		for (let i = 0; i < quantizeSteps; i += 1) {
+			range.push(valueInterp(quantizeSteps === 1 ? 0.5 : i / (quantizeSteps - 1)));
+		}
+		valueScale = scaleQuantize().domain([domMin, domMax]).range(range);
+	} else {
+		valueScale = scaleSequential([domMin, domMax], valueInterp).clamp(true);
+	}
 	const colorFor = (w, i) => {
-		if (colorMode === 'byValue') return seq(w.value);
+		if (colorMode === 'byValue') return valueScale(w.value);
 		if (colorMode === 'custom') return palette[i % palette.length];
 		// byWord (ordinal): explicit per-word color wins when enabled
 		if (useSeriesColors && w.color) return w.color;
@@ -307,9 +360,27 @@ export function drawChart(container, props, dispatch) {
 	const rankOf = {};
 	ranked.forEach((w, i) => { rankOf[w.text] = i + 1; });
 
-	// plot region (below the title) and its center for the layout's coordinate origin
+	// value-color legend is only meaningful when words are colored by value
+	const legendActive = colorMode === 'byValue' && showColorLegend;
+	// legend geometry + the space it reserves out of the plot region
+	const legendThick = 12;
+	const legendTickRoom = tooltipFontSize + 8;
+	const legendTitleRoom = colorLegendTitle ? tooltipFontSize + 6 : 0;
+	const legendBandH = legendThick + legendTickRoom + legendTitleRoom;
+	const legendRightMaxW = 88;
+	const legendBottomReserve = legendActive && colorLegendPosition === 'bottom'
+		? colorLegendMargin + legendBandH
+		: 0;
+	const legendRightReserve = legendActive && colorLegendPosition === 'right'
+		? colorLegendMargin + legendRightMaxW
+		: 0;
+
+	// plot region (below the title, minus any legend band) and its center for the
+	// layout's coordinate origin
 	const plotTop = titleH;
-	const plotH = Math.max(20, height - titleH);
+	const plotH = Math.max(20, height - titleH - legendBottomReserve);
+	const plotLeft = 0;
+	const plotW = Math.max(20, width - legendRightReserve);
 
 	// ----- tooltip element (HTML sibling of the SVG) -----
 	const tooltipEl = showTooltip
@@ -371,10 +442,86 @@ export function drawChart(container, props, dispatch) {
 	};
 
 	// group that holds the laid-out words, centered in the plot region
+	const wordsCx = plotLeft + plotW / 2;
+	const wordsCy = plotTop + plotH / 2;
 	const wordsLayer = svg.append('g')
 		.attr('class', 'wc-words')
-		.attr('transform', `translate(${width / 2},${plotTop + plotH / 2})`)
+		.attr('transform', `translate(${wordsCx},${wordsCy})`)
 		.attr('filter', dropShadow ? 'url(#wc-shadow)' : null);
+
+	// ----- value-color legend (gradient bar), drawn SYNCHRONOUSLY like the rest -----
+	if (legendActive) {
+		const legend = svg.append('g').attr('class', 'wc-legend');
+		const defs = svg.append('defs');
+		const gradId = 'wc-legend-grad';
+		const STOPS = 24;
+		const valueAt = (t) => domMin + t * (domMax - domMin);
+		const axisColor = '#6b7280';
+		if (colorLegendPosition === 'right') {
+			const titleLeft = colorLegendTitle && colorLegendTitlePosition === 'left';
+			const barH = Math.max(40, Math.min(plotH * 0.8, 240));
+			const barX = plotLeft + plotW + colorLegendMargin + (titleLeft ? legendTitleRoom : 0);
+			const barY = plotTop + (plotH - barH) / 2;
+			const grad = defs.append('linearGradient').attr('id', gradId)
+				.attr('x1', 0).attr('y1', 1).attr('x2', 0).attr('y2', 0);
+			for (let i = 0; i <= STOPS; i += 1) {
+				const t = i / STOPS;
+				grad.append('stop').attr('offset', `${t * 100}%`).attr('stop-color', valueScale(valueAt(t)));
+			}
+			legend.append('rect')
+				.attr('x', barX).attr('y', barY).attr('width', legendThick).attr('height', barH)
+				.attr('fill', `url(#${gradId})`).attr('stroke', axisColor).attr('stroke-width', 0.5);
+			const ls = scaleLinear().domain([domMin, domMax]).range([barY + barH, barY]);
+			const axis = legend.append('g').attr('class', 'wc-legend-axis')
+				.attr('transform', `translate(${barX + legendThick},0)`)
+				.call(axisRight(ls).ticks(5).tickSize(4).tickFormat(isBlank(props.colorLegendFormat) ? null : legendFmt));
+			axis.selectAll('line').attr('stroke', axisColor);
+			axis.selectAll('text').attr('fill', axisColor).style('font-size', `${tooltipFontSize}px`).style('font-family', fontFamily);
+			axis.select('.domain').remove();
+			if (colorLegendTitle) {
+				const axisNode = axis.node();
+				const axisW = (axisNode && axisNode.getBBox && axisNode.getBBox().width) || 24;
+				const titleX = titleLeft ? plotLeft + plotW + colorLegendMargin : barX + legendThick + axisW + tooltipFontSize;
+				legend.append('text')
+					.attr('transform', `translate(${titleX},${barY + barH / 2}) rotate(-90)`)
+					.attr('text-anchor', 'middle').attr('fill', axisColor)
+					.style('font-size', `${tooltipFontSize}px`).style('font-weight', '600')
+					.style('font-family', fontFamily).text(colorLegendTitle);
+			}
+		} else {
+			const barW = Math.max(60, plotW * 0.6);
+			const barX = plotLeft + (plotW - barW) / 2;
+			const groupTop = plotTop + plotH + colorLegendMargin;
+			const titleBelow = colorLegendTitle && colorLegendTitlePosition === 'bottom';
+			const barY = groupTop + (colorLegendTitle && !titleBelow ? legendTitleRoom : 0);
+			const grad = defs.append('linearGradient').attr('id', gradId)
+				.attr('x1', 0).attr('y1', 0).attr('x2', 1).attr('y2', 0);
+			for (let i = 0; i <= STOPS; i += 1) {
+				const t = i / STOPS;
+				grad.append('stop').attr('offset', `${t * 100}%`).attr('stop-color', valueScale(valueAt(t)));
+			}
+			legend.append('rect')
+				.attr('x', barX).attr('y', barY).attr('width', barW).attr('height', legendThick)
+				.attr('fill', `url(#${gradId})`).attr('stroke', axisColor).attr('stroke-width', 0.5);
+			const ls = scaleLinear().domain([domMin, domMax]).range([barX, barX + barW]);
+			const axis = legend.append('g').attr('class', 'wc-legend-axis')
+				.attr('transform', `translate(0,${barY + legendThick})`)
+				.call(axisBottom(ls).ticks(5).tickSize(4).tickFormat(isBlank(props.colorLegendFormat) ? null : legendFmt));
+			axis.selectAll('line').attr('stroke', axisColor);
+			axis.selectAll('text').attr('fill', axisColor).style('font-size', `${tooltipFontSize}px`).style('font-family', fontFamily);
+			axis.select('.domain').remove();
+			if (colorLegendTitle) {
+				const titleY = titleBelow
+					? barY + legendThick + legendTickRoom + tooltipFontSize
+					: groupTop + tooltipFontSize;
+				legend.append('text')
+					.attr('x', barX + barW / 2).attr('y', titleY)
+					.attr('text-anchor', 'middle').attr('fill', axisColor)
+					.style('font-size', `${tooltipFontSize}px`).style('font-weight', '600')
+					.style('font-family', fontFamily).text(colorLegendTitle);
+			}
+		}
+	}
 
 	// ----- the actual word rendering, run once the layout finishes -----
 	const drawWords = (placed) => {
@@ -394,21 +541,28 @@ export function drawChart(container, props, dispatch) {
 		texts
 			.on('mouseenter', function (event, d) {
 				if (hoverHighlight) {
-					wordsLayer.selectAll('text').style('opacity', (o) => (o === d ? 1 : 0.25));
 					select(this).style('font-weight', '700');
+					if (hoverColor) select(this).style('fill', hoverColor);
+				}
+				if (hoverDimOthers) {
+					wordsLayer.selectAll('text').style('opacity', (o) => (o === d ? 1 : 0.3));
 				}
 				if (tooltipEl) {
 					tooltipEl.html(renderTemplate(d)).style('display', 'block').style('opacity', 1);
-					placeTooltip(event.clientX, event.clientY, width / 2 + d.x, plotTop + plotH / 2 + d.y);
+					placeTooltip(event.clientX, event.clientY, wordsCx + d.x, wordsCy + d.y);
 				}
 				dispatch('WORD_HOVERED', { text: d.text, value: d.value });
 			})
 			.on('mousemove', function (event, d) {
-				if (tooltipEl) placeTooltip(event.clientX, event.clientY, width / 2 + d.x, plotTop + plotH / 2 + d.y);
+				if (tooltipEl) placeTooltip(event.clientX, event.clientY, wordsCx + d.x, wordsCy + d.y);
 			})
-			.on('mouseleave', function () {
+			.on('mouseleave', function (event, d) {
 				if (hoverHighlight) {
-					wordsLayer.selectAll('text').style('opacity', 1).style('font-weight', fontWeight);
+					select(this).style('font-weight', fontWeight);
+					if (hoverColor) select(this).style('fill', d._color);
+				}
+				if (hoverDimOthers) {
+					wordsLayer.selectAll('text').style('opacity', 1);
 				}
 				if (tooltipEl) tooltipEl.style('opacity', 0).style('display', 'none');
 			})
@@ -440,7 +594,7 @@ export function drawChart(container, props, dispatch) {
 	// Build it synchronously, then start(). If the environment has no usable
 	// canvas (jsdom), start() throws - we swallow it, leaving the SVG already
 	// rendered above with an empty-state note, and never rethrow.
-	const layoutW = Math.max(20, width);
+	const layoutW = Math.max(20, plotW);
 	const layoutH = plotH;
 	const pickRotate = () => rotationAngles[Math.floor((rng ? rng() : Math.random()) * rotationAngles.length)];
 

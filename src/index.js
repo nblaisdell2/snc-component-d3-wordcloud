@@ -1,1 +1,1 @@
-import './x-1295779-wordcloud-chart-uic';
+import "./x-2114311-wordcloud-chart-uic";

@@ -9,22 +9,22 @@ configurable **word cloud** with D3 v7 + the `d3-cloud` spiral layout. It is a
 sibling of the **D3 Line Chart** and **D3 Column Chart** components and mirrors
 their architecture and conventions - but its **data shape differs** (see below).
 
-- Component tag: `x-1295779-wordcloud-chart-uic`  ·  Scope: `x_1295779_word_0` (scopeName must be ≤ 18 chars)
-- Vendor prefix `x_1295779` is shared with the line/column charts.
+- Component tag: `x-2114311-wordcloud-chart-uic` · Scope: `x_2114311_word_0` (scopeName must be ≤ 18 chars)
+- Vendor prefix `x_2114311` is shared with the line/column charts.
 
 ## Architecture (important conventions)
 
 - **Seismic + D3 split.** The snabbdom `view` renders only a single stable
   `<div class="wc-root">`. D3 owns the SVG imperatively.
   `drawChart(container, props, dispatch)` in
-  `src/x-1295779-wordcloud-chart-uic/chart.js` fully re-renders on every property
+  `src/x-2114311-wordcloud-chart-uic/chart.js` fully re-renders on every property
   change. Never mix snabbdom virtual DOM with D3 mutation on the same nodes.
 - **Lifecycle** (`index.js`): redraw on `COMPONENT_RENDERED` and
   `COMPONENT_PROPERTY_CHANGED`; a `ResizeObserver` (wired in
   `COMPONENT_DOM_READY`) redraws on width changes only, and skips re-animating so
   the fade-in isn't snapped to its end state.
 - **D3 imports must be NAMED submodule imports** (`import { select } from
-  'd3-selection'`), not `import * as d3`. The ServiceNow prod build tree-shakes a
+'d3-selection'`), not `import * as d3`. The ServiceNow prod build tree-shakes a
   passed-around namespace object and would strip methods. `d3-cloud` is a separate
   package imported as a **default import** (`import cloud from 'd3-cloud'`) - that
   is fine and tree-shake-safe.
@@ -33,12 +33,12 @@ their architecture and conventions - but its **data shape differs** (see below).
   `d3-transition` - it gets tree-shaken out of the prod bundle.
 - **d3-cloud is ASYNC + canvas-dependent.** It measures words with a `<canvas>`
   2D context and places them on a timer, firing `'end'`. So `chart.js`:
-    1. creates the `<svg>` + background rect + title **synchronously** (before
-       starting the layout), and draws words in the `.on('end', ...)` callback;
-    2. wraps `layout.start()` in try/catch and **never rethrows** - in jsdom
-       `getContext('2d')` is null and d3-cloud throws, so headlessly the words
-       don't lay out but the SVG still exists.
-  Net: `drawChart` never throws and always leaves an `<svg>`.
+  1. creates the `<svg>` + background rect + title **synchronously** (before
+     starting the layout), and draws words in the `.on('end', ...)` callback;
+  2. wraps `layout.start()` in try/catch and **never rethrows** - in jsdom
+     `getContext('2d')` is null and d3-cloud throws, so headlessly the words
+     don't lay out but the SVG still exists.
+     Net: `drawChart` never throws and always leaves an `<svg>`.
 - **Deterministic layout:** when `randomSeed` is set, a mulberry32 PRNG is passed
   to `cloud().random(rng)` (and drives rotation picks) so the arrangement repeats.
 - **Indentation is TABS** in JS (`.editorconfig`); ESLint uses
@@ -48,11 +48,11 @@ their architecture and conventions - but its **data shape differs** (see below).
 
 ## Files
 
-- `src/x-1295779-wordcloud-chart-uic/index.js` - `createCustomElement`: property
+- `src/x-2114311-wordcloud-chart-uic/index.js` - `createCustomElement`: property
   defaults + lifecycle.
-- `src/x-1295779-wordcloud-chart-uic/chart.js` - the D3 + d3-cloud renderer.
-- `src/x-1295779-wordcloud-chart-uic/sampleData.js` - `SAMPLE_WORDS` fallback.
-- `src/x-1295779-wordcloud-chart-uic/styles.scss` - host/container/tooltip styles.
+- `src/x-2114311-wordcloud-chart-uic/chart.js` - the D3 + d3-cloud renderer.
+- `src/x-2114311-wordcloud-chart-uic/sampleData.js` - `SAMPLE_WORDS` fallback.
+- `src/x-2114311-wordcloud-chart-uic/styles.scss` - host/container/tooltip styles.
 - `now-ui.json` - UI Builder manifest: every property (section-prefixed labels) +
   the `CHART_CLICKED` / `WORD_CLICKED` / `WORD_HOVERED` actions. **Keep in sync
   with the `properties` block in `index.js` and the prop reads in `chart.js`.**
@@ -80,13 +80,15 @@ snc ui-component develop --open          # local hot-reload harness (example/ele
 snc ui-component generate-update-set --offline
 snc ui-component deploy                   # push to the connected instance
 ```
+
 Requires the `snc` CLI (`npm i -g @servicenow/cli`) + a configured profile.
 
 ## How to verify changes without an instance
 
 ```bash
-node scripts/verify_chart.mjs --chart src/x-1295779-wordcloud-chart-uic/chart.js
+node scripts/verify_chart.mjs --chart src/x-2114311-wordcloud-chart-uic/chart.js
 ```
+
 Bundles `chart.js` with real d3 + d3-cloud and runs `drawChart` in jsdom across a
 property matrix, asserting an `<svg>` exists and nothing throws. Because jsdom has
 no canvas, d3-cloud can't lay out headlessly - the verifier checks the
