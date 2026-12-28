@@ -8,12 +8,12 @@ properties, so page builders can restyle it from the property panel without
 touching code. It emits events you can hook (click the cloud, click/hover a word
 to drill in).
 
-- **Component tag:** `x-2114311-wordcloud-chart-uic`
-- **Scope:** `x_2114311_word_0`
+- **Component tag:** `x-1295779-wordcloud-chart-uic`
+- **Scope:** `x_1295779_word_0`
 - **Renderer:** Seismic (`@servicenow/ui-renderer-snabbdom`) + D3 v7 + `d3-cloud`
 
 > **Sibling of the D3 Line / Column charts.** This component shares their vendor
-> prefix (`x_2114311`) and architecture, but its **data shape is different** -
+> prefix (`x_1295779`) and architecture, but its **data shape is different** -
 > see [Data shape](#data-shape--how-it-differs-from-the-linecolumn-chart).
 
 ---
@@ -21,7 +21,7 @@ to drill in).
 ## Project layout
 
 ```
-src/x-2114311-wordcloud-chart-uic/
+src/x-1295779-wordcloud-chart-uic/
 ├── index.js        # createCustomElement: properties, view (stable container), lifecycle handlers
 ├── chart.js        # drawChart(container, props, dispatch) - the D3 + d3-cloud rendering
 ├── sampleData.js   # SAMPLE_WORDS fallback so it renders on drop
@@ -96,7 +96,7 @@ words), tune the look-and-feel, and wire the events under the component's
 headless:
 
 ```bash
-node scripts/verify_chart.mjs --chart src/x-2114311-wordcloud-chart-uic/chart.js
+node scripts/verify_chart.mjs --chart src/x-1295779-wordcloud-chart-uic/chart.js
 ```
 
 The script self-installs `d3@7 d3-cloud jsdom esbuild` into a temp dir, then runs
@@ -223,17 +223,17 @@ mimic the native Data Visualization layout.
 
 ### Display
 
-| Property                | `name`                       | Default                  | Description                                                                            |
-| ----------------------- | ---------------------------- | ------------------------ | -------------------------------------------------------------------------------------- |
-| Chart height (px)       | `chartHeight`                | `360`                    | Height of the cloud in pixels.                                                         |
-| Base font family        | `fontFamily`                 | blank                    | Inherit from the page when blank.                                                      |
-| Drop shadow             | `dropShadow`                 | `false`                  | Soft drop shadow on the words.                                                         |
-| Shadow color / blur     | `shadowColor` / `shadowBlur` | `rgba(0,0,0,0.25)` / `4` | When drop shadow on.                                                                   |
-| Hover highlight         | `hoverHighlight`             | `true`                   | Raise the hovered word's opacity and dim the rest.                                     |
-| Animate                 | `animate`                    | `true`                   | Fade words in on first render and data change.                                         |
-| Animation duration (ms) | `animationDuration`          | `800`                    |                                                                                        |
-| Animation easing        | `animationEasing`            | `Cubic out`              | Linear, Cubic out, Cubic in-out, Quad out, Exp out, Back out, Bounce out, Elastic out. |
-| Animation stagger (ms)  | `animationStagger`           | `15`                     | Delay between words for a cascade fade-in.                                             |
+| Property                | `name`                             | Default                  | Description                                                                            |
+| ----------------------- | ---------------------------------- | ------------------------ | -------------------------------------------------------------------------------------- |
+| Chart height (px)       | `height`                           | `360`                    | Height of the cloud in pixels.                                                         |
+| Base font family        | `chartFontFamily`                  | blank                    | Inherit from the page when blank.                                                      |
+| Drop shadow             | `dropShadow`                       | `false`                  | Soft drop shadow on the words.                                                         |
+| Shadow color / blur     | `dropShadowColor` / `blurAmountPx` | `rgba(0,0,0,0.25)` / `4` | When drop shadow on.                                                                   |
+| Hover highlight         | `hoverHighlight`                   | `true`                   | Raise the hovered word's opacity and dim the rest.                                     |
+| Animate                 | `animate`                          | `true`                   | Fade words in on first render and data change.                                         |
+| Animation duration (ms) | `animationDuration`                | `800`                    |                                                                                        |
+| Animation easing        | `animationEasing`                  | `Cubic out`              | Linear, Cubic out, Cubic in-out, Quad out, Exp out, Back out, Bounce out, Elastic out. |
+| Animation stagger (ms)  | `animationStagger`                 | `15`                     | Delay between words for a cascade fade-in.                                             |
 
 ### Words
 
@@ -254,19 +254,19 @@ mimic the native Data Visualization layout.
 
 ### Colors
 
-| Property                     | `name`             | Default     | Description                                                                                                                    |
-| ---------------------------- | ------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Use per-word colors          | `useSeriesColors`  | `true`      | Use each word's own `color` when present (and Color mode is By word).                                                          |
-| Color mode                   | `colorMode`        | `By word`   | **By word** (ordinal scheme, per-word colors win), **By value** (sequential scheme by weight), **Custom** (cycle the palette). |
-| Color scheme (By word)       | `colorScheme`      | `Tableau10` | A built-in D3 categorical scheme.                                                                                              |
-| Sequential scheme (By value) | `valueColorScheme` | `Blues`     | A sequential scheme: Blues, Greens, Oranges, Purples, Reds, Viridis, Magma, Inferno, Plasma, Cividis, Cool, Warm.              |
-| Color palette (Custom)       | `colorPalette`     | 6-color set | JSON array of colors cycled across words when Color mode is Custom.                                                            |
+| Property                     | `name`               | Default     | Description                                                                                                                    |
+| ---------------------------- | -------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Use per-word colors          | `useSeriesColors`    | `true`      | Use each word's own `color` when present (and Color mode is By word).                                                          |
+| Color mode                   | `colorMode`          | `By word`   | **By word** (ordinal scheme, per-word colors win), **By value** (sequential scheme by weight), **Custom** (cycle the palette). |
+| Color scheme (By word)       | `colorScheme`        | `Tableau10` | A built-in D3 categorical scheme.                                                                                              |
+| Sequential scheme (By value) | `valueColorScheme`   | `Blues`     | A sequential scheme: Blues, Greens, Oranges, Purples, Reds, Viridis, Magma, Inferno, Plasma, Cividis, Cool, Warm.              |
+| Color palette (Custom)       | `customColorPalette` | 6-color set | JSON array of colors cycled across words when Color mode is Custom.                                                            |
 
 ### Tooltip
 
 | Property                | `name`                                   | Default                                             | Description                                                                                                                                                          |
 | ----------------------- | ---------------------------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Show tooltip            | `showTooltip`                            | `true`                                              |                                                                                                                                                                      |
+| Show tooltip            | `tooltipShow`                            | `true`                                              |                                                                                                                                                                      |
 | Template                | `tooltipTemplate`                        | `{swatch}<strong>{text}</strong>: {formattedValue}` | Tokens: `{text}`, `{value}`, `{formattedValue}`, `{rank}`, `{percent}` (of total weight), `{swatch}` (colored dot), `{color}`. Interpolated values are HTML-escaped. |
 | Follow cursor           | `tooltipFollowCursor`                    | `true`                                              |                                                                                                                                                                      |
 | Background / Text color | `tooltipBackground` / `tooltipTextColor` | `rgba(17,24,39,0.92)` / `#ffffff`                   |                                                                                                                                                                      |
@@ -285,3 +285,29 @@ mimic the native Data Visualization layout.
 In UI Builder, add an event handler on (for example) `WORD_CLICKED` to navigate,
 open a record, or set a page parameter using the clicked word's payload.
 `WORD_CLICKED` calls `stopPropagation()` so it doesn't also fire `CHART_CLICKED`.
+
+## Metrics Portal — configuring the chart with one JSON object (`displayConfig`)
+
+Alongside the ~59 individual properties above, this chart accepts its **entire** configuration as a
+single JSON object on the **`displayConfig`** property (_Data · Display config_). This is what the
+[Metrics Portal](https://github.com/nblaisdell2/SNCMetricsPortal) binds: a visualization's settings
+live as a row in a ServiceNow table (`x_1295779_metpo_viz_*`) and the REST API returns that row as one
+`display_config` object. Because every chart type accepts the same property, one code path configures
+any chart — the caller never has to know which properties this particular chart exposes.
+
+**Keys** are the ServiceNow column names in `snake_case`, which are exactly the `snake_case` of this
+chart's own property names (`show_legend` → `showLegend`, `y_axis_label` → `yAxisLabel`). camelCase keys
+are accepted too, so hand-authored JSON in UI Builder stays ergonomic. Keys this chart doesn't declare
+are ignored (and logged to the console, so a typo isn't silent); `null` values are treated as "not set".
+
+**Precedence is strict** — this is the part worth internalizing:
+
+| `displayConfig`         | What the chart uses                                                                                                                                                                      |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| absent, `null`, or `{}` | The individual properties, exactly as always. **Nothing changes if you don't use this.**                                                                                                 |
+| non-empty               | **The object wins outright.** Every individual property is ignored, and any key the object omits falls back to that property's **default** — _not_ to whatever the property panel holds. |
+
+That second row is deliberate: it makes the object authoritative, so the same `display_config` renders
+the same chart on every instance regardless of panel state.
+
+**Data is never configuration.** This chart's data lives on **`words`** and is always taken from that bound property — never from

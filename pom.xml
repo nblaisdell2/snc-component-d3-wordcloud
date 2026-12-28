@@ -9,7 +9,7 @@
     </parent>
     <artifactId>wordcloud-chart-uic</artifactId>
     <description>D3 Word Cloud for UI Builder</description>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>0.0.2-SNAPSHOT</version>
     <packaging>pom</packaging>
     <properties>
         <plugin.dir>com.wordcloud_chart_uic</plugin.dir>

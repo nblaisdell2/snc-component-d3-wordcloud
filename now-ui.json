@@ -1,6 +1,6 @@
 {
   "components": {
-    "x-2114311-wordcloud-chart-uic": {
+    "x-1295779-wordcloud-chart-uic": {
       "innerComponents": [],
       "uiBuilder": {
         "associatedTypes": ["global.core", "global.landing-page"],
@@ -80,14 +80,14 @@
           "defaultValue": 0
         },
         {
-          "name": "chartHeight",
+          "name": "height",
           "label": "Display · Chart height (px)",
           "description": "Height of the word cloud in pixels.",
           "fieldType": "number",
           "defaultValue": 360
         },
         {
-          "name": "fontFamily",
+          "name": "chartFontFamily",
           "label": "Display · Base font family",
           "description": "CSS font-family for the words. Blank = inherit from the page.",
           "fieldType": "string",
@@ -101,14 +101,14 @@
           "defaultValue": false
         },
         {
-          "name": "shadowColor",
+          "name": "dropShadowColor",
           "label": "Display · Shadow color (when drop shadow on)",
           "description": "Color of the word drop shadow (supports rgba).",
           "fieldType": "string",
           "defaultValue": "rgba(0,0,0,0.25)"
         },
         {
-          "name": "shadowBlur",
+          "name": "blurAmountPx",
           "label": "Display · Shadow blur (when drop shadow on)",
           "description": "Blur radius of the drop shadow, in pixels.",
           "fieldType": "number",
@@ -366,7 +366,7 @@
           }
         },
         {
-          "name": "colorPalette",
+          "name": "customColorPalette",
           "label": "Colors · Color palette (Custom)",
           "description": "JSON array of CSS colors cycled across words when Color mode is Custom, e.g. [\"#2E93fA\",\"#66DA26\"].",
           "fieldType": "json"
@@ -491,7 +491,7 @@
           "defaultValue": ""
         },
         {
-          "name": "showTooltip",
+          "name": "tooltipShow",
           "label": "Tooltip · Show tooltip",
           "description": "Show a hover tooltip on each word.",
           "fieldType": "boolean",
@@ -531,6 +531,12 @@
           "description": "Tooltip font size, in pixels.",
           "fieldType": "number",
           "defaultValue": 12
+        },
+        {
+          "name": "displayConfig",
+          "label": "Data · Display config (Metrics Portal)",
+          "description": "Metrics Portal: the whole visualization configuration as ONE JSON object — the `display_config` returned by the Metrics Portal REST API. When this is non-empty it TAKES OVER: every individual property above is ignored, and any setting it does not specify falls back to that property's default (not to whatever is set in this panel). Leave it empty ({}) — the normal case in UI Builder — and the individual properties apply as usual. Keys are the ServiceNow column names in snake_case, e.g. {\"show_legend\": true, \"legend_position\": \"right\"}; camelCase keys also work. Chart data is never read from here — bind it to the data property instead.",
+          "fieldType": "json"
         }
       ],
       "actions": [
@@ -588,5 +594,5 @@
       ]
     }
   },
-  "scopeName": "x_2114311_word_0"
+  "scopeName": "x_1295779_word_0"
 }

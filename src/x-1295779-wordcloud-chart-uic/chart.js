@@ -147,8 +147,8 @@ export function drawChart(container, props, dispatch) {
 	const minFontSize = Math.max(1, num(props.minFontSize, 14));
 	const maxFontSize = Math.max(minFontSize, num(props.maxFontSize, 72));
 	const fontSizeScale = ['sqrt', 'linear', 'log'].includes(props.fontSizeScale) ? props.fontSizeScale : 'sqrt';
-	const fontFamily = props.fontFamily || 'inherit';
-	const fontFamilyForLayout = props.fontFamily || 'sans-serif';
+	const fontFamily = props.chartFontFamily || 'inherit';
+	const fontFamilyForLayout = props.chartFontFamily || 'sans-serif';
 	const fontWeight = isBlank(props.fontWeight) ? 'normal' : String(props.fontWeight);
 	const fontStyle = props.fontStyle === 'italic' ? 'italic' : 'normal';
 	const spiral = props.spiral === 'rectangular' ? 'rectangular' : 'archimedean';
@@ -158,8 +158,8 @@ export function drawChart(container, props, dispatch) {
 	const colorScheme = props.colorScheme || 'tableau10';
 	const valueColorScheme = props.valueColorScheme || 'blues';
 	const useSeriesColors = props.useSeriesColors !== false;
-	const palette = Array.isArray(props.colorPalette) && props.colorPalette.length
-		? props.colorPalette
+	const palette = Array.isArray(props.customColorPalette) && props.customColorPalette.length
+		? props.customColorPalette
 		: ['#2E93fA', '#66DA26', '#546E7A', '#E91E63', '#FF9800', '#9C27B0'];
 
 	// By-value color scale controls (sequential / diverging / quantize, domain,
@@ -177,7 +177,7 @@ export function drawChart(container, props, dispatch) {
 	const easeFn = EASINGS[props.animationEasing] || easeCubicOut;
 
 	const dropShadow = props.dropShadow === true;
-	const shadowBlur = Math.max(0, num(props.shadowBlur, 4));
+	const shadowBlur = Math.max(0, num(props.blurAmountPx, 4));
 	const hoverHighlight = props.hoverHighlight !== false;
 	const hoverColor = props.hoverColor || '';
 	const hoverDimOthers = props.hoverDimOthers === true;
@@ -199,7 +199,7 @@ export function drawChart(container, props, dispatch) {
 	const titleFontSize = num(props.titleFontSize, 18);
 	const titleColor = props.titleColor || '#374151';
 
-	const showTooltip = props.showTooltip !== false;
+	const showTooltip = props.tooltipShow !== false;
 	const tooltipTemplate = isBlank(props.tooltipTemplate)
 		? '{swatch}<strong>{text}</strong>: {formattedValue}'
 		: props.tooltipTemplate;
@@ -231,7 +231,7 @@ export function drawChart(container, props, dispatch) {
 	const rect = container.getBoundingClientRect();
 	const measuredW = Math.floor(rect.width) || container.clientWidth || 0;
 	const width = Math.max(220, measuredW || 600);
-	const height = Math.max(120, num(props.chartHeight, 360));
+	const height = Math.max(120, num(props.height, 360));
 
 	// ----- root svg + background rect + title - drawn SYNCHRONOUSLY -----
 	// This must happen before the async d3-cloud layout starts so an <svg> exists
@@ -263,7 +263,7 @@ export function drawChart(container, props, dispatch) {
 		filter.append('feDropShadow')
 			.attr('dx', 0).attr('dy', 1)
 			.attr('stdDeviation', shadowBlur)
-			.attr('flood-color', props.shadowColor || 'rgba(0,0,0,0.25)');
+			.attr('flood-color', props.dropShadowColor || 'rgba(0,0,0,0.25)');
 	}
 
 	const titleH = chartTitle ? titleFontSize + 22 : 0;
